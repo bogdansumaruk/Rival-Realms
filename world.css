@@ -1,0 +1,69 @@
+#lobby[data-page="home"] .wordmark{margin-bottom:clamp(14px,3.8vh,45px)}
+#lobby[data-page="home"] .stack{gap:clamp(9px,1.35vh,16px)}
+#lobby[data-page="home"] .stack button{min-height:clamp(40px,6vh,62px);padding:8px 14px}
+#lobby[data-page="world"] #front{padding:3vh 2.5vw}
+.window.atlas{width:min(1230px,100%);padding:clamp(14px,2.1vw,30px)}
+.maphead,.mapfoot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.maphead{text-align:left;margin-bottom:20px}
+.maphead p{font-weight:bold;font-size:16px;margin-top:6px}
+.mapfoot{margin-top:20px;flex-wrap:wrap}
+.mapfoot .crown{width:20px}
+.splitmap{display:grid;grid-template-columns:1fr clamp(278px,26vw,343px);align-items:center;gap:22px}
+.ocean{position:relative;border:2px solid #aa8555;box-shadow:0 0 0 4px #0f1122;border-radius:6px}
+.ocean canvas{display:block;width:100%;height:auto;border-radius:4px}
+#front .ocean .pin{position:absolute;transform:translate(-50%,-55%);min-height:0;padding:0 0 6px;display:flex;align-items:end;justify-content:center;height:30%;border:0;background:transparent;box-shadow:none}
+#front .pin span{font:bold clamp(12px,1.23vw,17px) Georgia,serif;letter-spacing:.01em;color:#ffdf91;white-space:nowrap;display:block;padding:4px 8px;border:1px solid #d5a261;border-radius:4px;background:#171729f5;box-shadow:0 2px 3px #140b2899;position:relative;top:15px}
+#front .pin.locked span{color:#d2cddd;border-color:#9094a9}
+#front .pin.taken span{color:#b0ffbc;border-color:#68c984}
+#front .pin[aria-pressed=true] span{background:#ffdf94;color:#33203b;text-shadow:none;border-color:#fff4ca;box-shadow:0 0 0 2px #6c431c,0 0 18px #ffcb41cc}
+#front .pin[aria-pressed=true]:before{content:'';position:absolute;left:calc(50% - 6px);top:-9px;width:12px;height:12px;transform:rotate(45deg);background:#ffe168;border:2px solid #fff9db;box-shadow:1px 1px 0 2px #704129}
+.brief{text-align:left;line-height:1.42}
+.brief .eyebrow{font:bold 12px Arial;letter-spacing:.16em;text-transform:uppercase;color:#ffd675}
+.brief h3{margin:5px 0 9px;font:bold 29px Georgia}
+.brief p{margin:10px 0;color:#e5e3ed}
+.brief h4{margin:17px 0 10px}
+.brief .bonus{color:#ffdc91;background:#17182a;padding:9px 12px;border-left:3px solid #d69a58;font-weight:bold;font-size:15px}
+.brief .grant{color:#93ffc0;font-weight:bold}
+.brief .tiny{font-size:14px;color:#ceceda;min-height:38px}
+.pacts{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+#front .pacts button{font-size:15px;padding:7px 4px;min-height:36px;color:var(--ink2,#fff1ce)}
+#front .pacts button[aria-pressed=true]{border-color:var(--ink2,#ffdf94);background:#101120;box-shadow:inset 0 0 0 1px var(--ink2,#ffdf94)}
+.brief .gold{width:100%;margin-top:10px}
+#front .brief .textbtn{margin:6px 0 0;width:100%}
+@media(max-width:920px){
+ .splitmap{display:block}
+ .ocean{width:min(100%,650px);margin:0 auto 18px}
+ .brief{max-width:650px;margin:auto}
+ .brief h3{font-size:23px;margin:2px 0}
+ .brief h4{margin:10px 0 6px}
+ .brief .tiny{min-height:0}
+ .brief .gold{margin-top:2px}
+ .maphead,.mapfoot{gap:7px}
+ #front .maphead button,#front .mapfoot button{font-size:14px;padding:8px}
+ .maphead h2{font-size:23px}
+ .maphead p{font-size:14px}
+ .pacts{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:540px){
+ #front .pin span{font-size:12px;letter-spacing:-.03em;padding:3px 4px;top:13px}
+ #front .pin[aria-pressed=true]:before{width:6px;height:6px;left:calc(50% - 4px);top:-6px}
+ #front .pacts button{font-size:14px}
+ .brief{font-size:15px}
+ .mapfoot{justify-content:center}
+ }
+@media(max-height:500px) and (orientation:landscape){
+ #lobby[data-page="home"] .wordmark{margin-bottom:10px}
+ #lobby[data-page="home"] .stack button{min-height:30px;font-size:16px;padding:5px 10px}
+ #lobby[data-page="home"] .topline{position:static}
+  }
+
+.subtitle{font:bold clamp(12px,1.3vw,17px) Georgia,serif;text-transform:uppercase;letter-spacing:.3em;color:#fff4ce;text-shadow:0 2px 3px #1a102f,0 1px 10px #180f1e;margin-top:12px}
+.faction .pts{font:700 13px/1.2 Arial;color:#ffdf87;margin-left:auto}
+.faction .hp{margin:0}
+.warded .life div{background:#70eeff}
+.warded .hp{color:#70eeff}
+#clock.final{color:#ff9978}
+#region{max-width:96vw;white-space:normal;text-align:center}
+@media(max-width:1100px){.faction{gap:4px}.badge:not(:empty){font-size:9px}.faction .pts,.faction .hp{font-size:12px}}
+@media(max-width:790px){.team .faction{font-size:13px}.team .hp{display:none}.team.warded .hp{display:block}.team.warded .badge{display:none}}
+@media(max-height:590px){.subtitle{display:none}}

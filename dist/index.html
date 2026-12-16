@@ -1,0 +1,3624 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rival Realms • Four Kingdoms at War</title>
+<meta name="description" content="Fight for the Shattered Crown in ten-minute strategy battles across six islands."><style>*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#0d101b;--gold:#ffda8c;--paper:#fff3d4;--edge:#ae8149;--a:#65bbff}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--paper);font:15px/1.32 "Trebuchet MS",Arial,sans-serif}
+main{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;isolation:isolate}
+#valley{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:0;background:#0f1817;overflow:hidden}
+#field{width:100%;height:100%;display:block;cursor:crosshair}
+canvas{image-rendering:pixelated}
+header{position:fixed;top:0;left:0;right:0;z-index:4;pointer-events:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 268px repeat(2,minmax(0,1fr));align-items:start;gap:10px;padding:8px 14px 14px;background:linear-gradient(180deg,#0c0f1cd8 0%,#0c0f1c80 65%,transparent 100%)}
+.team,.control{pointer-events:auto}
+.team{display:block;min-width:0;--a:#6abaff;--c:var(--a);--b:color-mix(in srgb,var(--a),#10142a 38%);background:linear-gradient(180deg,#171c2fd9,#0f1322d2);backdrop-filter:blur(6px);border:1px solid color-mix(in srgb,var(--a) 34%,#3d415a);border-radius:8px;padding:4px 8px 5px;box-shadow:inset 0 1px #ffffff16,0 4px 12px #05070e88}
+.faction{display:flex;align-items:center;gap:6px;direction:ltr;font:bold clamp(13.5px,1.15vw,18px)/1.1 Georgia,serif;color:var(--a);text-shadow:0 2px #000;white-space:nowrap}
+.faction .hp{margin-left:auto;font:bold 12.5px Arial;color:#f4f2e8;text-shadow:0 1px #000}
+.faction canvas{width:19px;filter:drop-shadow(0 2px 0 #0008)}
+.badge{color:var(--a);font:bold 9.5px Arial;letter-spacing:.4px;border:1px solid color-mix(in srgb,var(--a) 55%,transparent);background:color-mix(in srgb,var(--b) 25%,transparent);padding:1px 4px;border-radius:4px}
+.life{height:8px;box-shadow:0 0 0 1px #615d75,inset 0 2px 3px #000a;background:#2b0c1c;border:1.5px solid #090b16;border-radius:4px;overflow:hidden;position:relative;margin:3px 0}
+.life div{height:100%;background:linear-gradient(180deg,color-mix(in srgb,var(--a) 75%,#fff) 0%,var(--a) 28%,var(--c) 65%,var(--b) 100%);transition:width .18s ease-out;box-shadow:0 0 8px color-mix(in srgb,var(--a) 45%,transparent)}
+.life:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1.5px),#0d101f88 calc(10% - 1.5px) 10%)}
+.order,.research,.heroLine{font-size:11px;line-height:1.28;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.order{color:#f3f1e8}
+.research{color:var(--a);font-size:10.5px;font-variant-numeric:tabular-nums}
+.heroLine{color:#ffdf85;font-size:10.5px;font-variant-numeric:tabular-nums;text-shadow:0 1px #000}
+.team.dead{filter:grayscale(1);opacity:.5}
+.control{background:linear-gradient(180deg,#181d31de,#0f1322d6);backdrop-filter:blur(6px);border:1px solid #c99b5666;border-radius:9px;padding:5px 8px 6px;box-shadow:0 4px 14px #05070e88,inset 0 1px #ffffff1c}
+.time,.title{display:flex;align-items:center;justify-content:center;gap:10px}
+.time{color:var(--gold);font:bold 23px/1.05 Consolas,monospace;text-shadow:0 2px 2px #000,0 0 14px #ffbe4a33;letter-spacing:1px}
+.time:before,.time:after{content:'';width:20px;height:2px;background:linear-gradient(90deg,transparent,#d4a259)}
+.time:after,.title i:last-child{transform:rotate(180deg)}
+.buttons{display:flex;justify-content:center;gap:4px;margin-top:5px}
+button{color:var(--paper);cursor:pointer;font:inherit;touch-action:manipulation;transition:filter .14s,transform .14s,border-color .14s,box-shadow .14s;border:1px solid #6a6b80;background:linear-gradient(180deg,#3d435c,#22273b);box-shadow:0 2px #080a12,inset 0 1px #ffffff22;border-radius:6px}
+button:focus-visible{outline:3px solid #ffdc7f;outline-offset:3px}
+.buttons button{font:bold 15px Arial;display:grid;place-items:center;min-width:29px;height:27px;padding:0 5px}
+.buttons svg{width:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#speed{color:var(--gold);min-width:36px;font-size:13px}
+button:disabled{opacity:.52;cursor:default}
+@media (hover:hover){button:hover:enabled{filter:brightness(1.2);border-color:#fbd488;transform:translateY(-1px);box-shadow:0 4px #080a12,0 0 10px #ffcf6e33,inset 0 1px #ffffff33}}
+button:active:enabled{transform:translateY(1px)}
+#region{position:fixed;top:92px;left:50%;transform:translateX(-50%);z-index:5;white-space:nowrap;background:#12152be0;backdrop-filter:blur(5px);border:1px solid #c2985c;color:#ffe0a2;border-radius:6px;font-size:13px;padding:4px 12px;font-weight:bold;pointer-events:none;box-shadow:0 3px 10px #0007}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:96px;z-index:6;font-size:14px;text-align:center;padding:7px 18px;font-weight:bold;background:linear-gradient(180deg,#1c2036f2,#111424f2);border:1.5px solid #dba85e;border-radius:7px;box-shadow:0 4px 14px #0008,inset 0 1px #ffffff22;max-width:92vw;white-space:normal;pointer-events:none;text-shadow:0 1px #000}
+#region:not([hidden])+#toast{top:128px}
+footer{position:fixed;bottom:0;left:0;right:0;z-index:4;pointer-events:none;padding:12px 14px 8px;background:linear-gradient(0deg,#0b0e1ae6 0%,#0b0e1a80 76%,transparent 100%)}
+.dock{pointer-events:auto;max-width:1420px;margin:0 auto;background:linear-gradient(180deg,#191e32d6,#0f1220e0);backdrop-filter:blur(7px);border:1.5px solid #c99a5680;border-radius:11px;padding:7px 10px 6px;box-shadow:0 6px 24px #05070eaa,inset 0 1px #ffffff1a}
+main.compact #choices,main.compact #hint{display:none}
+main.compact .dock{padding:6px 10px}
+main.compact footer .bar{margin-bottom:0}
+h1,h2,p{margin:0}
+.bar{display:flex;align-items:center;justify-content:space-between;margin:0 auto 7px;gap:6px}
+footer .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px}
+.title{margin:0 auto;gap:8px;color:var(--gold);text-shadow:0 2px 1px #000}
+h1{font:bold clamp(14px,1.2vw,19px) Georgia,serif;line-height:1.15;text-align:center;white-space:nowrap}
+.title i{width:min(2.6vw,40px);height:2px;background:linear-gradient(90deg,transparent,#c89c5e);position:relative}
+.title i:after{content:'';position:absolute;right:-4px;top:-2.5px;transform:rotate(45deg);width:6px;height:6px;background:#ffdd8f;box-shadow:0 0 0 1.5px #ae773c}
+#history{padding:5px 10px;font-size:12px;white-space:nowrap}
+#funds{display:flex;align-items:center;gap:5px;color:#ffe285;font-weight:bold;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums;background:#101322cc;padding:4px 8px;border-radius:6px;border:1px solid #685847}
+#funds canvas{width:18px}
+#heroBar,#buildBar,#ordersBar{display:flex;align-items:center;gap:4px}
+#heroBar:empty,#buildBar:empty,#ordersBar:empty{display:none}
+.heroBtn,.bldBtn{display:flex;align-items:center;gap:5px;padding:2.5px 8px;min-height:33px;border:1.5px solid #8a7356;background:linear-gradient(180deg,#2e344e,#191d30);border-radius:7px;font-size:11.5px;text-align:left;position:relative;overflow:hidden}
+.heroBtn canvas,.bldBtn canvas{width:22px;height:22px;flex-shrink:0}
+.heroBtn .hMeta,.bldBtn .bMeta{display:flex;flex-direction:column;line-height:1.12}
+.heroBtn .hMeta b,.bldBtn .bMeta b{color:#ffe699;font-size:11.5px;white-space:nowrap}
+.heroBtn .hMeta small,.bldBtn .bMeta small{color:#c9cde0;font-size:10px;white-space:nowrap}
+.heroBtn.ready,.bldBtn.ready{border-color:#ffe184;background:linear-gradient(110deg,#594020,#262b45 70%);box-shadow:0 0 12px #ffbe3b55,inset 0 0 0 1px #ffea9f55}
+.heroBtn.ready .hMeta small,.bldBtn.ready .bMeta small{color:#ffe384;font-weight:bold}
+.bldBtn.saving{border-style:dashed;border-color:#ffd56b;background:linear-gradient(110deg,#3d3625,#20243a 70%)}
+.bldBtn.saving .bMeta small{color:#ffdc7a;font-weight:bold}
+.bldBtn.maxed{border-color:#4f5468;opacity:.62}
+.heroBtn .hCharge,.bldBtn .bCharge{position:absolute;bottom:0;left:0;height:3px;background:linear-gradient(90deg,#ffae34,#fff08a)}
+.ordBtn{padding:4px 7px;min-height:31px;font-size:11.5px;font-weight:bold;border-color:#696980;background:#1c2034;color:#d6d8e6;white-space:nowrap}
+.ordBtn[aria-pressed=true]{border-color:#ffda78;background:linear-gradient(180deg,#4f4028,#26273f);color:#ffe9a6;box-shadow:inset 0 0 0 1px #ffda7877,0 0 10px #ffbe4226}
+#choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.card{--rgb:248,119,76;display:flex;position:relative;align-items:center;text-align:left;gap:9px;padding:7px 10px;background:radial-gradient(circle at 14% 50%,rgba(var(--rgb),.22),transparent 58%),linear-gradient(180deg,#2c3148ee,#1b1f30f2);border:1.5px solid rgba(var(--rgb),.7);border-radius:8px;box-shadow:0 3px #090b15,inset 0 0 0 1.5px #161826,inset 0 1px #ffffff1c;min-height:70px;overflow:hidden}
+.card:nth-child(2){--rgb:101,174,255}
+.card:nth-child(3){--rgb:255,197,72}
+.card.capstone{border-color:#ffd770;background:radial-gradient(circle at 14% 50%,rgba(255,215,112,.28),transparent 62%),linear-gradient(135deg,rgba(255,207,102,.2),rgba(var(--rgb),.14) 55%,transparent),linear-gradient(180deg,#363152ee,#1b1e31f2);box-shadow:0 3px #090b15,0 0 14px #ffbe3b28,inset 0 0 0 1.5px #161826,inset 0 1px #fff2b233}
+.card.capstone .info small{color:#ffe588}
+.card canvas{width:clamp(38px,3.2vw,52px);height:auto;flex-shrink:0;filter:drop-shadow(0 3px 1px #06081888)}
+.info{display:block;flex:1;min-width:0}
+.info b{display:block;font:bold clamp(13.5px,1.12vw,17px)/1.12 Georgia,serif;margin:1px 0;color:#fffbee;text-shadow:0 1px #000}
+.info small{color:rgb(var(--rgb));font-weight:bold;font-size:10px;letter-spacing:.9px;text-transform:uppercase;display:block}
+.info span{display:block;font-size:clamp(11.5px,.88vw,13.5px);color:#e4e5ee;line-height:1.25}
+kbd{position:absolute;right:7px;top:6px;font:bold 11px monospace;color:#dcdbe8;border:1px solid #6f6e84;background:#131524b8;padding:0.5px 4px;border-radius:4px}
+.live{border-color:#ffe188;box-shadow:0 0 14px #ffa73a44,inset 0 0 0 1.5px #15192b}
+.queued{border-style:dashed}
+.progress{position:absolute;height:4px;bottom:0;left:0;background:linear-gradient(90deg,#ffb83b,#fff08a)}
+#hint{font-size:11.5px;color:#c8c9d9;text-align:center;margin-top:5px;line-height:1.2}
+#hint strong{color:var(--gold)}
+.card.done{border-color:#565b6e;opacity:.82}
+dialog{background:linear-gradient(180deg,#2b3048,#141726);color:var(--paper);border:2px solid #dfa95f;box-shadow:0 0 0 5px #0e111f,0 18px 70px #000b;border-radius:11px;width:min(510px,92vw);text-align:center;padding:24px 22px;max-height:90dvh}
+dialog::backdrop{background:#090c1ab0;backdrop-filter:blur(4px)}
+dialog h2{color:var(--gold);font:bold 28px Georgia;text-shadow:0 2px #000}
+dialog p{text-align:left;margin:12px 0;color:#e7e7ec;line-height:1.46}
+dialog strong{color:var(--gold)}
+dialog button{margin:10px 6px 0;padding:10px 17px;font-weight:bold}
+dialog button:last-child{background:linear-gradient(#ffe38f,#d89d4c);color:#2c1f25;border:1px solid #ffe49e}
+#details{position:fixed;top:94px;bottom:140px;right:14px;background:#121627f5;backdrop-filter:blur(8px);color:#fff4dc;border:2px solid #d5a35b;border-radius:10px;width:min(395px,92vw);padding:14px;box-shadow:0 8px 28px #080c18aa;z-index:7;overflow:auto;font-size:13.5px}
+#details .bar{position:sticky;top:-14px;background:#141829;padding:5px 0;z-index:2;display:flex;justify-content:space-between}
+#details h2{color:var(--gold);font:bold 21px Georgia}
+#close{font-size:20px;padding:0 8px}
+#facts section{border-bottom:1px solid #494556;padding-bottom:9px;margin-bottom:9px}
+#facts p{margin:4px 0;color:#d8d9e3}
+#facts time{color:#edce8b;font-family:monospace}
+#choices.watch{display:flex;justify-content:center;min-height:48px;align-items:center}
+.watch button{padding:7px 15px}
+#summary{padding:8px;text-align:left;line-height:1.7}
+@media(max-width:1460px){
+ footer .title{display:none}
+}
+@media(max-width:1160px){
+ header{gap:8px;padding:6px 10px 10px;grid-template-columns:repeat(2,minmax(0,1fr)) 242px repeat(2,minmax(0,1fr))}
+ .faction canvas{display:none}.team .faction{font-size:14.5px}
+ kbd{display:none}
+}
+@media(max-width:920px){
+ header{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px 8px}
+ .control{grid-row:1;grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;padding:4px 10px}
+ .buttons{margin:0}.time{font-size:20px}.time:before,.time:after{display:none}
+ #region{top:116px}#region:not([hidden])+#toast{top:148px}
+ footer{padding:8px 8px 6px}
+ footer .bar{justify-content:center;gap:5px}
+ .card{min-height:60px;padding:6px 8px;gap:6px}.card canvas{width:34px}
+}
+@media(max-width:670px) and (orientation:portrait){
+ header{grid-template-columns:1fr 1fr;gap:5px}
+ #f0{grid-row:2;grid-column:1}#f1{grid-row:2;grid-column:2}
+ .order{display:none}
+ #region{top:154px;font-size:11.5px}#region:not([hidden])+#toast{top:184px}
+ #buildBar{flex-wrap:wrap;justify-content:center}
+ #choices{grid-template-columns:1fr;gap:5px}
+ .card{min-height:48px;gap:8px;padding:5px 8px}
+ .card canvas{width:32px}.info small{float:right;margin-top:2px}
+ #hint{display:none}
+}
+@media(max-height:650px) and (orientation:landscape){
+ header{padding:4px 8px;gap:6px}
+ .time{font-size:17px}.buttons{margin-top:3px}.buttons button{height:23px;min-width:25px;font-size:13px}
+ .team .faction{font-size:13px}.team canvas,.order{display:none}.life{height:6px;margin:2px 0}
+ #region{top:72px;font-size:11.5px;padding:2px 8px}#region:not([hidden])+#toast{top:98px}
+ footer{padding:6px 8px 4px}.dock{padding:5px 8px}.bar{margin-bottom:4px}
+ .card{min-height:48px;padding:5px 7px}.card canvas{width:30px}
+ #hint{display:none}
+}
+
+[hidden]{display:none!important}
+#lobby{position:relative;isolation:isolate;min-height:100vh;min-height:100dvh;background:#171832}
+#vista{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
+#lobby:not([data-page="home"]):before{content:"";position:fixed;inset:0;background:#100e2377;backdrop-filter:blur(2px);z-index:-1}
+#front{height:100vh;height:100dvh;overflow:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(14px,3vh,36px) 4vw;gap:12px}
+#front button{font-weight:bold;min-height:42px;padding:8px 17px;border-color:#897799;background:linear-gradient(180deg,#404464,#222440);box-shadow:inset 0 2px #ffffff1e,0 3px #100f21;text-shadow:0 2px #151324}
+#front .gold{color:#3a2018;background:linear-gradient(180deg,#ffe492,#e69a37);border-color:#fff0b5;box-shadow:inset 0 -3px #bc6e29,0 4px 12px #170f2299,inset 0 2px #ffffd4;text-shadow:0 1px #fff4ad}
+#front .ghost{background:#151528a8;border-color:#af99a7}
+.topline{display:flex;align-items:center;justify-content:space-between;width:100%;font-weight:bold;padding:0 0 4px;color:#ffe692;text-shadow:0 2px #1e1837}
+.topline>span,.note:has(.crown){display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.crown{width:26px;vertical-align:middle;filter:drop-shadow(0 2px 0 #442030)}
+.landing{margin:auto;display:flex;align-items:center;flex-direction:column;width:100%;padding-bottom:2vh}
+.wordmark{margin-bottom:clamp(22px,6vh,70px)}
+.wordmark h1{font:bold clamp(42px,min(7.7vw,12vh),122px)/1.08 Georgia,serif;color:#ffe08e;letter-spacing:-.05em;text-transform:uppercase;filter:drop-shadow(0 4px 0 #261124);text-shadow:0 2px #a85528,0 5px #5a2926,0 8px #241226,0 12px 28px #120b2e;-webkit-text-stroke:1px #fff0b8}
+.insignia{display:flex;justify-content:center;align-items:center;gap:16px;margin-bottom:9px}
+.insignia .crown{width:clamp(50px,5.4vw,86px)}
+.insignia:before,.insignia:after{content:'';height:2px;width:min(11vw,148px);background:linear-gradient(90deg,transparent,#ffd073)}
+.insignia:after{transform:rotate(180deg)}
+.stack{display:flex;flex-direction:column;width:min(310px,80vw);gap:clamp(10px,1.7vh,18px);margin:0 auto}
+#front .stack button{font:bold clamp(19px,2.5vh,26px) Georgia,serif;border:2px solid #b88f68;padding:10px 16px;min-height:clamp(45px,6.6vh,66px);border-radius:8px;position:relative}
+.stack button:before,.stack button:after{content:'';display:block;position:absolute;top:calc(50% - 3px);width:6px;height:6px;background:#d6ad70;transform:rotate(45deg);left:15px}
+.stack button:after{left:auto;right:15px}
+.stack .gold:before,.stack .gold:after{background:#995027}
+.stack small{display:block;font:bold 13px "Trebuchet MS",Arial;margin-top:3px}
+#front .textbtn{background:transparent;border:none;box-shadow:none;text-decoration:underline;text-underline-offset:5px;text-shadow:0 1px 5px #10101e,0 2px #12142b;margin-top:16px}
+.record{font-size:14px;color:#e4ccbd;text-shadow:0 1px 3px #000}
+.window{width:min(590px,100%);background:linear-gradient(180deg,#282b48fa,#131428fa);border:2px solid #d8ac6e;border-radius:12px;padding:clamp(20px,3.8vw,40px);margin:auto;box-shadow:0 0 0 4px #161024,0 18px 48px #0c0b20cc,inset 0 0 0 4px #26213a}
+.window.wide{width:min(1080px,100%)}
+.window h2{color:#ffe095;font:bold clamp(27px,3vw,42px)/1.12 Georgia,serif;text-shadow:0 3px #160e1e}
+.note,.loadout,.warning{font-size:15.5px;line-height:1.45;color:#d4d6e5;margin:10px auto 16px}
+.warning{color:#ffd26e}
+.loadout{color:#ffda8c;margin-top:16px;font-size:14.5px}
+.actions,.buy{display:flex;gap:10px;justify-content:center;align-items:center}
+.actions{padding-top:10px;flex-wrap:wrap}
+.factions{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px auto 12px}
+#front .race{background:radial-gradient(circle at 50% 24%,color-mix(in srgb,var(--hue) 22%,#1d203b),#17182d 78%);border:2px solid #66647e;padding:12px 10px 20px;display:flex;flex-direction:column;align-items:center}
+#front .race[aria-pressed=true]{border-color:var(--hue);box-shadow:0 0 20px color-mix(in srgb,var(--hue) 34%,transparent),inset 0 0 0 2px #0e1020}
+.race[aria-pressed=true]:after{content:'Selected';color:var(--hue);font:bold 12px Arial;letter-spacing:.08em;text-transform:uppercase;position:absolute;bottom:-12px;background:#161729;padding:5px 11px;border:1px solid var(--hue);border-radius:4px}
+.race{position:relative}.race canvas{width:100%;max-width:174px;margin-bottom:8px;filter:drop-shadow(0 4px 4px #0006)}
+.race b{font:bold clamp(19px,2vw,26px) Georgia,serif;color:var(--hue)}
+.race span,.slot span,.perk span{display:block;font:14px/1.35 "Trebuchet MS",Arial;color:#e0e1ec;margin-top:5px}
+.race em{display:block;font:bold 12px "Trebuchet MS",Arial;color:#ffd982;margin-top:6px;font-style:normal}
+.skirmishOpts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px auto 6px;text-align:left;background:#141628b8;border:1px solid #595570;border-radius:8px;padding:12px 14px}
+.skirmishOpts label{font-size:13px;font-weight:bold;color:#ffd885;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:6px}
+.pillRow{display:flex;flex-wrap:wrap;gap:6px}
+#front .pillRow button{min-height:32px;padding:5px 10px;font-size:13px;border-color:#615d78}
+#front .pillRow button[aria-pressed=true]{border-color:#ffdf8d;background:linear-gradient(#534124,#282940);color:#ffe79c}
+.slot,.perk{display:flex;text-align:left;align-items:center;gap:15px;border-top:1px solid #4f5069;padding:16px 0}
+.slot b,.perk b{font-size:18px;color:#ffe7ab}
+.buy{margin-left:auto;gap:6px}
+#front .buy button{padding:7px 12px;min-width:40px}
+.buy .crown{width:18px;vertical-align:middle}
+.perk canvas{width:52px}
+.perk .buy button:last-child{min-width:70px;color:#ffdd91}
+.sliders{margin-bottom:22px;text-align:left}
+.sliders label{display:block;padding:13px 0;font-weight:bold}
+.sliders output{float:right;color:#ffd880}
+.sliders input{display:block;accent-color:#ffc460;width:100%;margin-top:12px}
+@media(hover:hover){#front button:enabled:hover{border-color:#ffe8a3}}
+@media(max-width:740px){
+ .factions{grid-template-columns:1fr 1fr;gap:18px 10px;margin-top:16px}
+ .skirmishOpts{grid-template-columns:1fr;gap:10px}
+ .race canvas{width:min(108px,25vw);margin-bottom:3px}
+ .race span,.slot span,.perk span{font-size:13px}
+ .wordmark h1{font-size:clamp(34px,10.4vw,70px)}
+ .window{padding:22px 14px}
+ .note,.loadout{font-size:14px}
+ .slot,.perk{gap:8px}
+ .buy button{font-size:14px}
+ .slot b,.perk b{font-size:16px}
+ .perk canvas{width:34px}
+ #front .buy button{padding:5px 7px}
+ #front .actions button{font-size:14px;padding:8px 13px}
+}
+@media(max-height:590px) and (orientation:landscape){
+ .topline{position:absolute;left:4%;width:92%}.record{display:none}
+ .landing{padding:0}.insignia{margin:0}.insignia .crown{width:32px}
+ .wordmark{margin-bottom:12px}.wordmark h1{font-size:9vh}
+ #front .stack button{min-height:32px;font-size:17px;padding:5px 10px}
+ #front .textbtn{margin-top:3px}.stack{gap:7px}
+ .window{padding:15px}.window h2{font-size:24px}
+ .factions{grid-template-columns:repeat(4,1fr);margin:10px 0}.race canvas{max-width:85px}
+ .note,.loadout{font-size:14px;margin:10px auto}
+ #front .race{padding:6px 6px 15px}.race b{font-size:18px}.race span{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+
+#lobby[data-page="home"] .wordmark{margin-bottom:clamp(14px,3.8vh,45px)}
+#lobby[data-page="home"] .stack{gap:clamp(9px,1.35vh,16px)}
+#lobby[data-page="home"] .stack button{min-height:clamp(40px,6vh,62px);padding:8px 14px}
+#lobby[data-page="world"] #front{padding:3vh 2.5vw}
+.window.atlas{width:min(1230px,100%);padding:clamp(14px,2.1vw,30px)}
+.maphead,.mapfoot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.maphead{text-align:left;margin-bottom:20px}
+.maphead p{font-weight:bold;font-size:16px;margin-top:6px}
+.mapfoot{margin-top:20px;flex-wrap:wrap}
+.mapfoot .crown{width:20px}
+.splitmap{display:grid;grid-template-columns:1fr clamp(278px,26vw,343px);align-items:center;gap:22px}
+.ocean{position:relative;border:2px solid #aa8555;box-shadow:0 0 0 4px #0f1122;border-radius:6px}
+.ocean canvas{display:block;width:100%;height:auto;border-radius:4px}
+#front .ocean .pin{position:absolute;transform:translate(-50%,-55%);min-height:0;padding:0 0 6px;display:flex;align-items:end;justify-content:center;height:30%;border:0;background:transparent;box-shadow:none}
+#front .pin span{font:bold clamp(12px,1.23vw,17px) Georgia,serif;letter-spacing:.01em;color:#ffdf91;white-space:nowrap;display:block;padding:4px 8px;border:1px solid #d5a261;border-radius:4px;background:#171729f5;box-shadow:0 2px 3px #140b2899;position:relative;top:15px}
+#front .pin.locked span{color:#d2cddd;border-color:#9094a9}
+#front .pin.taken span{color:#b0ffbc;border-color:#68c984}
+#front .pin[aria-pressed=true] span{background:#ffdf94;color:#33203b;text-shadow:none;border-color:#fff4ca;box-shadow:0 0 0 2px #6c431c,0 0 18px #ffcb41cc}
+#front .pin[aria-pressed=true]:before{content:'';position:absolute;left:calc(50% - 6px);top:-9px;width:12px;height:12px;transform:rotate(45deg);background:#ffe168;border:2px solid #fff9db;box-shadow:1px 1px 0 2px #704129}
+.brief{text-align:left;line-height:1.42}
+.brief .eyebrow{font:bold 12px Arial;letter-spacing:.16em;text-transform:uppercase;color:#ffd675}
+.brief h3{margin:5px 0 9px;font:bold 29px Georgia}
+.brief p{margin:10px 0;color:#e5e3ed}
+.brief h4{margin:17px 0 10px}
+.brief .bonus{color:#ffdc91;background:#17182a;padding:9px 12px;border-left:3px solid #d69a58;font-weight:bold;font-size:15px}
+.brief .grant{color:#93ffc0;font-weight:bold}
+.brief .tiny{font-size:14px;color:#ceceda;min-height:38px}
+.pacts{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+#front .pacts button{font-size:15px;padding:7px 4px;min-height:36px;color:var(--ink2,#fff1ce)}
+#front .pacts button[aria-pressed=true]{border-color:var(--ink2,#ffdf94);background:#101120;box-shadow:inset 0 0 0 1px var(--ink2,#ffdf94)}
+.brief .gold{width:100%;margin-top:10px}
+#front .brief .textbtn{margin:6px 0 0;width:100%}
+@media(max-width:920px){
+ .splitmap{display:block}
+ .ocean{width:min(100%,650px);margin:0 auto 18px}
+ .brief{max-width:650px;margin:auto}
+ .brief h3{font-size:23px;margin:2px 0}
+ .brief h4{margin:10px 0 6px}
+ .brief .tiny{min-height:0}
+ .brief .gold{margin-top:2px}
+ .maphead,.mapfoot{gap:7px}
+ #front .maphead button,#front .mapfoot button{font-size:14px;padding:8px}
+ .maphead h2{font-size:23px}
+ .maphead p{font-size:14px}
+ .pacts{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:540px){
+ #front .pin span{font-size:12px;letter-spacing:-.03em;padding:3px 4px;top:13px}
+ #front .pin[aria-pressed=true]:before{width:6px;height:6px;left:calc(50% - 4px);top:-6px}
+ #front .pacts button{font-size:14px}
+ .brief{font-size:15px}
+ .mapfoot{justify-content:center}
+ }
+@media(max-height:500px) and (orientation:landscape){
+ #lobby[data-page="home"] .wordmark{margin-bottom:10px}
+ #lobby[data-page="home"] .stack button{min-height:30px;font-size:16px;padding:5px 10px}
+ #lobby[data-page="home"] .topline{position:static}
+  }
+
+.subtitle{font:bold clamp(12px,1.3vw,17px) Georgia,serif;text-transform:uppercase;letter-spacing:.3em;color:#fff4ce;text-shadow:0 2px 3px #1a102f,0 1px 10px #180f1e;margin-top:12px}
+.faction .pts{font:700 13px/1.2 Arial;color:#ffdf87;margin-left:auto}
+.faction .hp{margin:0}
+.warded .life div{background:#70eeff}
+.warded .hp{color:#70eeff}
+#clock.final{color:#ff9978}
+#region{max-width:96vw;white-space:normal;text-align:center}
+@media(max-width:1100px){.faction{gap:4px}.badge:not(:empty){font-size:9px}.faction .pts,.faction .hp{font-size:12px}}
+@media(max-width:790px){.team .faction{font-size:13px}.team .hp{display:none}.team.warded .hp{display:block}.team.warded .badge{display:none}}
+@media(max-height:590px){.subtitle{display:none}}
+</style></head>
+<body>
+<section id="lobby" aria-label="Rival Realms">
+ <canvas id="vista" width="640" height="360" aria-hidden="true"></canvas>
+ <div id="front"></div>
+</section>
+<main hidden>
+<section id="valley" aria-label="Battlefield">
+ <canvas id="field" aria-label="Humans and Orcs to the north, Elves and Undead to the south, a shrine at the center"></canvas>
+</section>
+<header>
+ <div class="team" id="f0"></div><div class="team" id="f2"></div>
+ <div class="control">
+ <div class="time"><span id="clock" title="Battle time remaining">10:00</span></div>
+ <div class="buttons">
+ <button id="restart" title="Game menu" aria-label="Game menu"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+ <button id="pause" title="Pause (Space)" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+ <button id="speed" title="Game speed">1×</button>
+ <button id="sound" title="Toggle sound" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></svg></button>
+ <button id="fullscr" title="Toggle fullscreen (V)" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+ <button id="toggleHud" title="Hide/show research cards (Tab)" aria-label="Toggle HUD">▾</button>
+ <button id="help" title="How to play" aria-label="How to play">?</button>
+ </div>
+ </div>
+ <div class="team" id="f1"></div><div class="team" id="f3"></div>
+</header>
+<div id="region" hidden></div><div id="toast" hidden></div>
+<aside hidden id="details"><div class="bar"><h2>Battle log</h2><button id="close" aria-label="Close battle log">×</button></div><div id="facts"></div></aside>
+<footer>
+ <div class="dock">
+  <div class="bar"><div id="funds"></div><div id="heroBar"></div><div id="buildBar" role="group" aria-label="Build structures"></div><div id="ordersBar" role="group" aria-label="War orders"></div><div class="title"><i></i><h1 id="heading" aria-live="polite"></h1><i></i></div><button id="history">Battle log</button></div>
+  <div id="choices"></div>
+  <div id="hint"></div>
+ </div>
+</footer></main>
+<dialog id="panel" aria-labelledby="modalTitle"></dialog>
+<input id="importSave" type="file" accept=".json,application/json" hidden><script>const races=[
+ ['Humans','Troops have +8% HP. Hero: Sir Aurelius (Holy Nova).','#7ec4ff'],
+ ['Orcs','Troops deal +10% damage. Hero: Warlord Korgath (Whirlwind).','#ff9081'],
+ ['Elves','+15% speed & +24 archer range. Hero: Sylvaria (Starfall).','#8beea5'],
+ ['Undead','Regen 1 HP/s (3 out of combat). Hero: Lich Malakor (Soul Tempest).','#dfadff']
+]
+const heroSpecs=[
+ {name:'Sir Aurelius',title:'Paladin',power:'Holy Nova',desc:'AoE: Heals nearby allies and blasts nearby foes.',hp:265,dmg:21,range:26,speed:33,cd:22,aoe:true,color:'#63ceff'},
+ {name:'Korgath',title:'Warlord',power:'Whirlwind',desc:'AoE: Cleaves surrounding enemies and hastens nearby allies.',hp:295,dmg:26,range:26,speed:34,cd:21,aoe:true,color:'#ff7a5c'},
+ {name:'Sylvaria',title:'Star Ranger',power:'Starfall Volley',desc:'Fires piercing arcane arrows at multiple distant foes.',hp:215,dmg:20,range:120,speed:38,cd:14,aoe:false,color:'#7ef59b'},
+ {name:'Malakor',title:'Lich Lord',power:'Soul Tempest',desc:'AoE: Drains nearby enemies, heals self, and raises skeletons.',hp:235,dmg:21,range:100,speed:32,cd:23,aoe:true,color:'#d98cff'}
+]
+const heroMaxCd=(s,lv)=>{
+ let spec=heroSpecs[s]
+ return spec.aoe?Math.max(12.5,spec.cd-(lv-1)*.45):Math.max(8.0,spec.cd-(lv-1)*.40)
+}
+const structureSpecs=[
+ {key:'watchtower',name:'Watchtower',role:'Defense',cost:35,hp:420,max:2,keyHint:'Q',desc:'Defense: Fires bolts (22 dmg, 175 range). Scales with Defense tech.'},
+ {key:'hall',name:'War Hall',role:'Population',cost:30,hp:380,max:2,keyHint:'W',desc:'Population: +15 max troops & +10% recruit speed.'},
+ {key:'mill',name:'Gold Mill',role:'Resources',cost:40,hp:340,max:2,keyHint:'E',desc:'Resources: Produces +10 gold every 4.5 s (+30% with Royal Treasury).'}
+]
+const factionStructures=[
+ [
+  {name:'Guard Spire',short:'Spire',desc:'Defense: Tall stone watchtower firing steel bolts (22 dmg, 175 range).'},
+  {name:'Knight Hall',short:'Hall',desc:'Population: Royal barracks granting +15 max troops & +10% recruit speed.'},
+  {name:'Windmill',short:'Mill',desc:'Resources: Turning mill generating +10 gold every 4.5 s (+30% with Treasury).'}
+ ],
+ [
+  {name:'Spike Tower',short:'Tower',desc:'Defense: Palisade brazier tower firing flame bolts (22 dmg, 175 range).'},
+  {name:'War Camp',short:'Camp',desc:'Population: Spiked war longhouse granting +15 max troops & +10% recruit speed.'},
+  {name:'Slag Forge',short:'Forge',desc:'Resources: Smoldering foundry smelting +10 gold every 4.5 s (+30% with Treasury).'}
+ ],
+ [
+  {name:'Moon Spire',short:'Spire',desc:'Defense: Silverwood prism spire firing starlight bolts (22 dmg, 175 range).'},
+  {name:'Star Pavilion',short:'Pavilion',desc:'Population: Sylvan pavilion granting +15 max troops & +10% recruit speed.'},
+  {name:'Sun Well',short:'Well',desc:'Resources: Enchanted spring channeling +10 gold every 4.5 s (+30% with Treasury).'}
+ ],
+ [
+  {name:'Bone Obelisk',short:'Obelisk',desc:'Defense: Obsidian skull spire firing soul bolts (22 dmg, 175 range).'},
+  {name:'Crypt Vault',short:'Crypt',desc:'Population: Gothic mausoleum granting +15 max troops & +10% recruit speed.'},
+  {name:'Soul Altar',short:'Altar',desc:'Resources: Runic dark altar harvesting +10 gold every 4.5 s (+30% with Treasury).'}
+ ]
+]
+const factionUnits=[
+ {melee:'Footman',ranged:'Crossbowman',guard:'Templar',proj:'bolt'},
+ {melee:'Grunt',ranged:'Headhunter',guard:'Juggernaut',proj:'axe'},
+ {melee:'Bladedancer',ranged:'Longbowman',guard:'Grove Warden',proj:'arrow'},
+ {melee:'Skeleton',ranged:'Necro Acolyte',guard:'Death Knight',proj:'orb'}
+]
+function structInfo(s,kind){
+ let base=structureSpecs[kind],f=factionStructures[Math.max(0,s)]?.[kind]
+ return f?{...base,...f}:base
+}
+const plotOffsets=[
+ [[108,18],[32,88]],
+ [[-92,20],[-68,-62]],
+ [[62,-74],[170,-14]]
+]
+const sharedPaths=[
+ [
+  ['Keen Blades','+15% damage for all troops','blade'],
+  ['Long Shot','+28 archer & hero range','bow'],
+  ['War Banner','+15% attack speed for all troops','flag'],
+  ['Heavy Volley','Archers deal +25% damage','bow'],
+  ['Siegecraft','+65% damage against strongholds & +50% vs structures','blade']
+ ],
+ [
+  ['Armor','+18% troop health','shield'],
+  ['Guardians','Every fourth recruit is an armored guardian','helm'],
+  ['Field Medics','Troops regenerate 2 HP/s outside combat','heart'],
+  ['Fortified Walls','+40% base HP & splash bolts; army +15% HP/-15% dmg; structures +25% HP/dmg','castle'],
+  ['Bastion','Restore 40% base HP, twin bolts & self-repair; army +20% HP & +20% dmg near base/Hero','shield']
+ ],
+ [
+  ['Gold Mines','+20% gold per delivery','gold'],
+  ['Caravans','Gain a third miner','pick'],
+  ['Barracks','One free recruit for every four hired','flag'],
+  ['Royal Treasury','+30% gold from mines & Gold Mills, +40% shrine gold','gold'],
+  ['War Foundry','Recruit 30% faster & every 5th recruit is a Veteran (+20% HP/DMG)','pick']
+ ]
+]
+const raceCapstones=[
+ [
+  ['Crusader Wrath','[Humans] +25% damage & +20% vs wounded foes','blade'],
+  ['Aegis of Light','[Humans] Army +25% HP; allies near base/Hero regen +5 HP/s','shield'],
+  ['Grand Cathedral','[Humans] Gain a 4th miner & +25 gold every 15 s','gold']
+ ],
+ [
+  ['Bloodlust','[Orcs] +30% damage & +25% speed while raiding','blade'],
+  ['Ironhide Totems','[Orcs] Every 3rd recruit is a Guardian (+30% HP & +15% dmg)','helm'],
+  ['Plunder Pits','[Orcs] Gain +6 gold for every enemy slain','pick']
+ ],
+ [
+  ['Starfall Arrows','[Elves] Archers fire 30% faster with +35 range','bow'],
+  ['Nature Veil','[Elves] Troops move +20% faster & regen 4 HP/s','heart'],
+  ['Ancient Grove','[Elves] Every 3rd recruit is free & spawns in pairs','flag']
+ ],
+ [
+  ['Soul Harvest','[Undead] Troops heal 30% of damage dealt (+25% dmg)','blade'],
+  ['Bone Citadel','[Undead] Castle fires 3 bolts (+35% dmg); army takes 20% less dmg','castle'],
+  ['Necropolis','[Undead] 35% chance slain foes rise as skeletons','helm']
+ ]
+]
+function techInfo(s,branch,tier){
+ if(tier<5)return sharedPaths[branch][tier]
+ return raceCapstones[Math.max(0,s)][branch]
+}
+const MAXHP=1850,BASE_POP=35,MAXPOP=65,MAP_W=1280,MAP_H=736,C={x:640,y:384}
+const classicDur=[10,14,18,22,26,32],dur=[14,19,24,30,36,43]
+const FINAL=540, LIMIT=600, TICKS=15
+const byScore=(a,b)=>b.points-a.points||b.hp/b.maxHp-a.hp/a.maxHp||b.kills-a.kills||b.heldTicks-a.heldTicks
+const coords=[[216,192],[1064,192],[216,590],[1064,590]]
+const stanceNames=['Auto','Defend','Shrine','Raid']
+const sq=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2,dist=(a,b)=>Math.sqrt(sq(a,b)),clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
+const heroXpNeed=lv=>55+(lv-1)*40
+
+class War{
+ constructor(player=-2,rand=Math.random,bonuses=[0,0,0],quest=null,skirmishOpts=null,classic=false){
+  this.quest=quest
+  this.zone=quest?.zone??(skirmishOpts?.zone??-1)
+  this.diff=quest?0:(skirmishOpts?.diff??0)
+  this.pact=quest?.ally??-1
+  this.classic=classic
+  this.durations=classic?classicDur:dur
+  this.storm=classic?(this.zone===5?105:210):(this.zone===5?510:FINAL)
+  this.onPoints=false
+  this.bonuses=bonuses.slice()
+  this.t=0;this.rand=rand;this.units=[];this.structures=[];this.fx=[];this.popups=[];this.seq=0;this.player=player;this.state=player===-2?'start':'play';this.events=[];this.owner=-1;this.candidate=-1;this.capture=0;this.rank=[];this.tt=0
+  this.teams=coords.map(([x,y],s)=>({
+   s,x,y,points:0,breaches:0,heldTicks:0,ward:0,idle:0,base:true,hp:MAXHP,maxHp:MAXHP,gold:10,paid:0,miners:[.1,.58],cool:1.2,fire:0,flash:0,baseCalm:5,total:0,kills:0,n:0,
+   lv:[0,0,0],history:[],tech:-1,progress:[0,0,0],queue:-1,style:Math.floor(rand()*3),plan:rand()*.45,goal:null,
+   commit:0,action:'Regrouping',alarm:0,army:[],preference:coords.map(()=>rand()*2.2),dispatch:0,
+   hero:null,heroRevive:0,tributeTimer:0,stance:0,focusTarget:-1,
+   buildGoal:-1,buildCheck:7+rand()*5,builtCount:0
+  }))
+  if(quest){
+   for(let f of this.teams){f.boon=benefit(quest,f.s);f.gold+=f.boon.gold}
+   this.log(-1,provinces[this.zone].name+' · '+provinces[this.zone].rule)
+   if(this.pact>=0)this.log(player,'Truce with '+races[this.pact][0]+' · 60 s')
+  }else if(this.zone>=0){
+   this.log(-1,provinces[this.zone].name+' · '+provinces[this.zone].rule)
+  }
+  if(this.diff>0){
+   for(let f of this.teams)if(f.s!==player){
+    f.gold+=this.diff*12
+    f.boon={
+     gold:0,
+     hp:this.diff===2?1.10:1,
+     power:this.diff===2?1.08:1,
+     study:this.diff===2?1.20:1.15,
+     mine:this.diff===2?1.30:1.15
+    }
+   }
+  }
+  for(let f of this.teams){
+   this.spawnHero(f,1,0)
+   for(let i=0;i<7;i++)this.spawn(f,true)
+  }
+  this.refresh()
+  if(player>=0)this.teams[player].gold+=10*bonuses[0]
+  if(this.state==='play')for(let f of this.teams)if(f.s!==player)this.autoTech(f)
+ }
+ allied(a,b){return this.pact>=0&&((a===this.player&&b===this.pact)||(a===this.pact&&b===this.player))}
+ countStruct(s,kind){
+  let c=0
+  for(let b of this.structures)if(b.s===s&&b.kind===kind&&b.hp>0)c++
+  return c
+ }
+ popCap(f){return Math.min(MAXPOP,BASE_POP+this.countStruct(f.s,1)*15)}
+ nextPlot(f,kind){
+  let offsets=plotOffsets[kind]
+  let dx=f.x<C.x?1:-1,dy=f.y<C.y?1:-1
+  for(let slot=0;slot<offsets.length;slot++){
+   if(!this.structures.some(b=>b.s===f.s&&b.kind===kind&&b.slot===slot&&b.hp>0)){
+    return {slot,x:f.x+dx*offsets[slot][0],y:f.y+dy*offsets[slot][1]}
+   }
+  }
+  return null
+ }
+ tryBuild(f,kind){
+  if(!f||f.dead||this.state!=='play'||kind<0||kind>2)return false
+  let spec=structInfo(f.s,kind)
+  let plot=this.nextPlot(f,kind)
+  if(!plot||f.gold<spec.cost)return false
+  f.gold-=spec.cost
+  let maxHp=Math.round(spec.hp*(f.lv[1]>=4?1.25:1)*(f.boon?.hp??1))
+  let b={
+   id:this.seq++,s:f.s,kind,slot:plot.slot,x:plot.x,y:plot.y,structure:true,
+   hp:maxHp,maxHp,fire:.45,prod:0,flash:0,calm:5
+  }
+  this.structures.push(b)
+  f.buildGoal=-1
+  f.builtCount++
+  this.effect('build',b,b,f.s,.52)
+  if(f.s===this.player)this.popup(b.x,b.y-28,spec.name.toUpperCase(),'#ffe480',1.1)
+  this.log(f.s,spec.name+' constructed')
+  return true
+ }
+ autoBuild(f,dt){
+  if(f.dead||this.state!=='play')return
+  if(f.buildGoal>=0){
+   if(!this.nextPlot(f,f.buildGoal)){f.buildGoal=-1;return}
+   if(f.gold>=structureSpecs[f.buildGoal].cost){this.tryBuild(f,f.buildGoal);return}
+   if(f.army.length<4){f.buildGoal=-1}
+   return
+  }
+  f.buildCheck-=dt
+  if(f.buildCheck>0)return
+  f.buildCheck=2.6+this.rand()*2.4
+  if(this.t<10||f.army.length<7)return
+  let towers=this.countStruct(f.s,0),halls=this.countStruct(f.s,1),mills=this.countStruct(f.s,2)
+  let cap=this.popCap(f)
+  let scores=[
+   // 0: Defense Watchtower
+   1.0+(f.alarm>0||f.hp<f.maxHp*.86?1.45:0)+(towers===0&&this.t>30?.95:0)+(f.style===1?.65:0)-(towers>=1&&!f.alarm&&this.t<85?.45:0),
+   // 1: Population War Hall
+   0.45+(f.army.length>=cap-5?2.5:0)+(f.army.length>=cap-10&&halls===0?1.35:0)+(halls===0&&this.t>55?.75:0)+(f.style===0?.5:0),
+   // 2: Resource Gold Mill
+   1.05+(mills===0&&!f.alarm&&this.t<125?1.15:0)+(f.style===2?.75:0)+(mills===1&&!f.alarm&&this.t>48&&this.t<160?.55:0)-(f.alarm>=3||this.t>185?1.25:0)
+  ]
+  let best=1.15,pick=-1
+  for(let k=0;k<3;k++){
+   if(!this.nextPlot(f,k))continue
+   let v=scores[k]+this.rand()*.65
+   if(v>best){best=v;pick=k}
+  }
+  if(pick>=0){
+   f.buildGoal=pick
+   if(f.gold>=structureSpecs[pick].cost)this.tryBuild(f,pick)
+  }
+ }
+ refresh(){
+  for(let f of this.teams){
+   f.army=[]
+   if(f.hero&&f.hero.hp<=0)f.hero=null
+  }
+  for(let u of this.units){
+   this.teams[u.s].army.push(u)
+   if(u.hero)this.teams[u.s].hero=u
+  }
+ }
+ popup(x,y,text,color='#fff3a8',d=0.95){
+  if(this.state!=='play')return
+  this.popups.push({x,y,text,color,d,left:d})
+  if(this.popups.length>45)this.popups.shift()
+ }
+ spawnHero(f,level=1,xp=0){
+  let spec=heroSpecs[f.s]
+  let dx=f.x<C.x?1:-1,dy=f.y<C.y?1:-1
+  let mult=(1+(level-1)*.12)*(f.lv[1]>=1?1.18:1)*(f.lv[1]>=4?1.15:1)*(f.lv[1]>=5?1.20:1)*(f.s===0?1.08:1)*(f.s===0&&f.lv[1]>=6?1.25:1)*(f.s===this.player?1+.05*this.bonuses[1]:1)*(f.boon?.hp??1)
+  let max=Math.round(spec.hp*mult)
+  let u={
+   s:f.s,id:this.seq++,x:f.x+dx*58,y:f.y+dy*36,dir:dx,hero:true,level,xp,vet:false,
+   guard:true,bow:spec.range>40,max,hp:max,cd:0.4,powerCd:spec.aoe?6.0:4.0,haste:0,
+   walk:false,swing:0,hit:0,calm:0,healing:false,role:'home',tx:f.x+dx*75,ty:f.y+dy*45,focus:null,
+   speed:spec.speed*(f.s===2?1.15:1)*(f.s===2&&f.lv[1]>=6?1.20:1)
+  }
+  this.units.push(u)
+  f.hero=u
+  return u
+ }
+ grantHeroXp(f,amount){
+  let h=f.hero
+  if(!h||h.hp<=0||h.level>=10)return
+  h.xp+=amount
+  while(h.level<10&&h.xp>=heroXpNeed(h.level)){
+   h.xp-=heroXpNeed(h.level)
+   h.level++
+   let oldMax=h.max
+   h.max=Math.round(oldMax*1.12)
+   h.hp=Math.min(h.max,h.hp+(h.max-oldMax)+Math.round(h.max*.15))
+   this.effect('levelup',h,h,f.s,.75)
+   this.popup(h.x,h.y-34,'LV '+h.level+'!','#ffe76b',1.2)
+   this.log(f.s,heroSpecs[f.s].name+' reached Lv. '+h.level)
+  }
+ }
+ castHeroPower(f){
+  let h=f.hero
+  if(!h||h.hp<=0||h.powerCd>0||this.state!=='play')return false
+  let spec=heroSpecs[f.s],lv=h.level,scale=1+(lv-1)*.16
+  h.powerCd=heroMaxCd(f.s,lv)
+  h.swing=.4
+  h.calm=0
+  if(f.s===0){
+   let heal=(28+lv*8)*(f.lv[0]>=1?1.15:1)
+   let dmg=(30+lv*8)*scale*(f.boon?.power??1)
+   for(let a of f.army)if(a.hp>0&&sq(a,h)<145**2){
+    a.hp=Math.min(a.max,a.hp+heal)
+   }
+   for(let v of this.units)if(v.s!==f.s&&v.hp>0&&!this.allied(f.s,v.s)&&sq(v,h)<135**2){
+    this.hurt(v,dmg,f)
+   }
+   this.effect('nova',h,h,f.s,.55)
+   this.popup(h.x,h.y-32,'HOLY NOVA','#8ce0ff',1.05)
+  }else if(f.s===1){
+   let dmg=(38+lv*10)*scale*(f.boon?.power??1)
+   for(let v of this.units)if(v.s!==f.s&&v.hp>0&&!this.allied(f.s,v.s)&&sq(v,h)<125**2){
+    this.hurt(v,dmg,f)
+   }
+   h.haste=3.8
+   for(let a of f.army)if(a.hp>0&&sq(a,h)<135**2)a.haste=3.8
+   this.effect('cleave',h,h,f.s,.48)
+   this.popup(h.x,h.y-32,'WHIRLWIND','#ff9878',1.05)
+  }else if(f.s===2){
+   let count=3+Math.floor(lv/3)
+   let dmg=(29+lv*8)*scale*(f.boon?.power??1)
+   let targets=this.units.filter(v=>v.s!==f.s&&v.hp>0&&!this.allied(f.s,v.s)&&sq(v,h)<240**2).sort((a,b)=>sq(a,h)-sq(b,h)).slice(0,count)
+   if(!targets.length){
+    let b=this.teams.find(t=>t!==f&&t.hp>0&&!this.allied(f.s,t.s)&&sq(t,h)<250**2)
+    if(b)targets=[b]
+   }
+   for(let t of targets){
+    this.hurt(t,dmg,f)
+    this.effect('volley',h,t,f.s,.45)
+   }
+   if(!targets.length)this.effect('nova',h,h,f.s,.4)
+   this.popup(h.x,h.y-32,'STARFALL','#9cffb5',1.05)
+  }else if(f.s===3){
+   let dmg=(24+lv*7)*scale*(f.boon?.power??1),drained=0
+   for(let v of this.units)if(v.s!==f.s&&v.hp>0&&!this.allied(f.s,v.s)&&sq(v,h)<145**2){
+    this.hurt(v,dmg,f);drained+=dmg*.30
+   }
+   h.hp=Math.min(h.max,h.hp+drained)
+   let skeletons=lv>=6?2:1
+   let cap=this.popCap(f)
+   for(let k=0;k<skeletons;k++)if(f.army.length<cap)this.spawn(f,false,h.x+(k?16:-16),h.y+10)
+   this.effect('soulstorm',h,h,f.s,.58)
+   this.popup(h.x,h.y-32,'SOUL TEMPEST','#e3a6ff',1.05)
+  }
+  this.log(f.s,spec.name+' · '+spec.power)
+  return true
+ }
+ spawn(f,initial=false,sx=null,sy=null){
+  let i=f.n++
+  let guardMod=(f.s===1&&f.lv[1]>=6)?3:4
+  let guard=f.lv[1]>=2&&(i%guardMod===guardMod-1)
+  let bow=!guard&&i%3===2
+  let vet=!initial&&f.lv[2]>=5&&(i%5===4)
+  let hpMult=(f.lv[1]>=1?1.18:1)*(f.lv[1]>=4?1.15:1)*(f.lv[1]>=5?1.20:1)*(f.s===0?1.08:1)*(f.s===0&&f.lv[1]>=6?1.25:1)*(f.s===this.player?1+.05*this.bonuses[1]:1)*(f.boon?.hp??1)*(vet?1.20:1)
+  if(f.s===1&&f.lv[1]>=6&&guard)hpMult*=1.30
+  let baseHp=guard?(f.s===0?138:f.s===1?134:128):bow?(f.s===0?44:40):(f.s===3?60:64)
+  let max=Math.round(baseHp*hpMult)
+  let dx=f.x<C.x?1:-1,dy=f.y<C.y?1:-1
+  let x=sx??(f.x+dx*(initial?64+(i%3)*22:44))
+  let y=sy??(f.y+dy*(initial?Math.floor(i/3)*24-12:(this.rand()-.5)*36))
+  let spd=(guard?28:bow?31:33)*(f.s===2?1.15:1)*(f.s===2&&f.lv[1]>=6?1.20:1)*(1+this.rand()*.05)
+  this.units.push({s:f.s,id:this.seq++,x,y,dir:dx,hero:false,level:0,xp:0,vet,guard,bow,max,hp:max,cd:this.rand(),powerCd:0,haste:0,walk:false,swing:0,hit:0,calm:0,healing:false,role:'home',tx:x,ty:y,focus:null,speed:spd})
+ }
+ log(s,msg){this.events.unshift({s,msg,t:this.t});this.events.length=Math.min(60,this.events.length)}
+ select(k){
+  let f=this.teams[this.player]
+  if(!f||f.hp<=0||this.state!=='play'||f.lv[k]>=6)return
+  if(f.tech===-1)f.tech=k
+  else if(k===f.tech){if(f.lv[k]<5)f.queue=f.queue===k?-1:k}
+  else f.queue=f.queue===k?-1:k
+ }
+ switchTo(k){
+  let f=this.teams[this.player]
+  if(!f||!f.hp||this.state!=='play'||f.lv[k]>=6)return
+  f.tech=k;f.queue=-1
+ }
+ autoTech(f){
+  let [a,d,e]=f.lv
+  let enemy=f.goal,threat=f.alarm||f.hp<f.maxHp*.7
+  let score=[
+   1.35+(enemy&&enemy.lv[1]>0?.48:0)+(a>=3&&this.t>85?.85:0),
+   1.25+(threat?1.45:0)+(d>=3&&f.hp<f.maxHp*.72?.95:0),
+   this.t<65?1.65:this.t<120?1.1:.45
+  ]
+  let best=-1
+  for(let i=0;i<3;i++){
+   let v=score[i]+(f.style===i?.48:0)+this.rand()*.95
+   if(f.lv[i]<6&&v>best){best=v;f.tech=i}
+  }
+ }
+ researchSpeed(f){return (f.s===this.player?1+.08*this.bonuses[2]:1)*(f.boon?.study??1)}
+ order(k){
+  let f=this.teams[this.player]
+  if(!f||f.dead||this.state!=='play')return false
+  if(k===3)return this.castHeroPower(f)
+  if(k>=10&&k<=13){
+   let st=k-10
+   if(f.stance===st&&st!==3)return false
+   f.stance=st;f.plan=0
+   if(st!==3)f.focusTarget=-1
+   return true
+  }
+  if(k>=20&&k<=23){
+   let target=k-20
+   if(target===f.s||this.teams[target].dead||this.allied(f.s,target))return false
+   f.stance=3;f.focusTarget=target;f.goal=this.teams[target];f.commit=this.t+25;f.plan=0
+   return true
+  }
+  if(k>=30&&k<=32){
+   let kind=k-30
+   if(!this.nextPlot(f,kind))return false
+   if(f.gold>=structureSpecs[kind].cost)return this.tryBuild(f,kind)
+   f.buildGoal=f.buildGoal===kind?-1:kind
+   return true
+  }
+  if(f.lv[k]>=6)return false
+  if(k===f.tech&&f.queue>=0)f.queue=-1
+  else if(f.queue===k&&f.tech!==k)this.switchTo(k)
+  else if(k===f.tech&&f.lv[k]===5)return false
+  else this.select(k)
+  return true
+ }
+ boostArmyHp(f,mult){
+  for(let u of f.army){u.max=Math.round(u.max*mult);u.hp=Math.min(u.max,Math.round(u.hp*mult))}
+ }
+ science(f,dt){
+  if(!this.classic&&f.s===this.player&&f.tech<0&&f.history.length<18){
+   f.idle+=dt
+   if(f.idle>=8){this.autoTech(f);f.idle=0}
+  }else f.idle=0
+  let k=f.tech;if(k<0)return
+  f.progress[k]+=dt*this.researchSpeed(f)
+  if(f.progress[k]+1e-8<this.durations[f.lv[k]])return
+  let tier=f.lv[k]
+  let tech=techInfo(f.s,k,tier)
+  f.lv[k]++;f.progress[k]=0;f.history.push(tech[0]);this.log(f.s,'Research complete · '+tech[0])
+  if(k===1&&f.lv[k]===1)this.boostArmyHp(f,1.18)
+  if(k===1&&f.lv[k]===4){
+   let add=Math.round(MAXHP*.40);f.maxHp+=add;f.hp=Math.min(f.maxHp,f.hp+add)
+   this.boostArmyHp(f,1.15)
+   for(let b of this.structures)if(b.s===f.s&&b.hp>0){
+    let bAdd=Math.round(b.maxHp*.25);b.maxHp+=bAdd;b.hp=Math.min(b.maxHp,b.hp+bAdd)
+   }
+  }
+  if(k===1&&f.lv[k]===5){
+   f.hp=Math.min(f.maxHp,f.hp+Math.round(f.maxHp*.40))
+   this.boostArmyHp(f,1.20)
+  }
+  if(k===1&&f.lv[k]===6&&f.s===0)this.boostArmyHp(f,1.25)
+  if(k===1&&f.lv[k]===6&&f.s===2)for(let u of f.army)u.speed*=1.20
+  if(k===2&&f.lv[k]===2)f.miners.push(.31)
+  if(k===2&&f.lv[k]===6&&f.s===0)f.miners.push(.74)
+  f.tech=-1
+  if(f.s!==this.player)this.autoTech(f)
+  else if(f.queue!==-1&&f.lv[f.queue]<6)f.tech=f.queue
+  f.queue=-1
+ }
+ plan(f){
+  let others=this.teams.filter(x=>x!==f&&x.hp>0&&!this.allied(f.s,x.s))
+  if(!others.length)return
+  let foes=this.units.filter(u=>u.s!==f.s&&!this.allied(f.s,u.s)&&sq(u,f)<210**2).sort((a,b)=>sq(a,f)-sq(b,f))
+  let army=f.army.filter(u=>!u.healing).sort((a,b)=>sq(a,f)-sq(b,f))
+  let acute=foes.length>=3||foes.some(e=>sq(e,f)<125**2)
+  f.alarm=foes.length
+
+  if(f.focusTarget>=0){
+   let ft=this.teams[f.focusTarget]
+   if(!ft||ft.dead||this.allied(f.s,ft.s))f.focusTarget=-1
+   else f.goal=ft
+  }
+  if(!f.goal||f.goal.hp<=0||this.t>=f.commit){
+   let best=-Infinity,choice
+   for(let b of others){
+    let weak=1-b.hp/b.maxHp,close=b.army.filter(u=>sq(b,u)<190**2).length
+    let pressure=others.filter(o=>o!==b&&o.goal===b).length
+    let value=f.preference[b.s]+weak*2.7-close*.14-dist(f,b)/560+(b.goal===f?.9:0)+(b===f.goal?.55:0)+(this.owner===b.s?.7:0)-pressure*.56+this.rand()*.65
+    if(army.some(u=>sq(u,b)<175**2))value+=3
+    if(value>best){best=value;choice=b}
+   }
+   f.goal=choice;f.commit=this.t+13+this.rand()*7
+  }
+  let goal=f.goal
+  let st=f.stance||0
+
+  if(st===1){
+   for(let [i,u] of army.entries()){
+    let target=foes[i%Math.max(1,foes.length)]
+    u.role='home'
+    if(target){u.tx=f.x+(target.x-f.x)*.85;u.ty=f.y+(target.y-f.y)*.85}
+    else{u.tx=f.x+Math.sign(C.x-f.x)*(70+(i%4)*22);u.ty=f.y+(Math.floor(i/4)-1.5)*22}
+   }
+   f.action='Order · Defending base'
+   return
+  }
+  if(st===2){
+   let reserve=foes.length?Math.min(army.length,Math.ceil(foes.length*1.1)):0
+   let guard=army.splice(0,reserve)
+   for(let [i,u] of guard.entries()){
+    let target=foes[i%foes.length]
+    u.role='home';u.tx=target.x;u.ty=target.y
+   }
+   for(let [i,u] of army.entries()){
+    let ang=(i*2.39996)%6.283,rad=14+(i%5)*9
+    u.role='center';u.tx=C.x+Math.cos(ang)*rad;u.ty=C.y+sin(ang)*rad
+   }
+   f.action='Order · Taking the shrine'
+   return
+  }
+  if(st===3){
+   let reserve=foes.length?Math.min(army.length,Math.ceil(foes.length*1.1)):0
+   let guard=army.splice(0,reserve)
+   for(let [i,u] of guard.entries()){
+    let target=foes[i%foes.length]
+    u.role='home';u.tx=target.x;u.ty=target.y
+   }
+   for(let u of army){u.role='raid';u.tx=goal.x;u.ty=goal.y}
+   f.action='Order · Raiding '+races[goal.s][0]
+   return
+  }
+
+  let reserve=foes.length?Math.min(army.length,Math.ceil(foes.length*1.35)+(acute?2:0)):army.length>=8?1:0
+  let n=army.length-reserve
+  let center=!this.classic&&!acute&&n>=5&&this.t<this.storm-20?Math.ceil(n*(this.owner===f.s?.18:.34)):this.t>this.storm-20&&!acute?Math.min(n,Math.max(3,Math.ceil(n*.46))):others.length>1&&this.t<Math.min(140,this.storm-20)&&!acute&&n>4?(this.owner===f.s?1:2):0
+  let invading=army.some(u=>u.role==='raid'&&sq(u,goal)<220**2)
+  if(n-center>=5||invading||this.t>155)f.dispatch=this.t+6
+  let raid=f.dispatch>this.t
+  let under=army.filter(u=>u.role==='raid'&&sq(u,goal)<200**2)
+  if(under.length&&under.length<=2&&goal.hp>goal.maxHp*.35&&goal.army.filter(u=>sq(u,goal)<180**2).length>under.length+2&&n<6&&this.t<130){raid=false;f.dispatch=0}
+  let guard=army.splice(0,reserve)
+  for(let [i,u] of guard.entries()){
+   let target=foes[i%foes.length]
+   u.role='home';u.tx=target?f.x+(target.x-f.x)*.82:f.x+Math.sign(C.x-f.x)*78;u.ty=target?f.y+(target.y-f.y)*.82:f.y+30
+  }
+  if(center)army.sort((a,b)=>sq(a,C)-sq(b,C))
+  for(let [i,u] of army.entries()){
+   if(i<center){u.role='center';u.tx=C.x+(u.id%3-1)*18;u.ty=C.y+(u.id%2?16:-16)}
+   else if(raid){u.role='raid';u.tx=goal.x;u.ty=goal.y}
+   else{u.role='home';u.tx=f.x+Math.sign(C.x-f.x)*(76+(i%3)*20);u.ty=f.y+(Math.floor(i/3)-1)*24}
+  }
+  f.action=acute?'Defending home':raid&&n>center?'Attacking · '+races[goal.s][0]:center?'Taking the shrine':'Regrouping'
+ }
+ effect(type,from,to,s,d=.24){this.fx.push({type,x:from.x,y:from.y,X:to.x,Y:to.y,s,d,left:d})}
+ hurt(target,power,f,attacker=null){
+  if(target.hp<=0||this.allied(target.s,f.s))return
+  let tf=this.teams[target.s]
+  if(!target.base&&!target.structure&&tf){
+   if(tf.lv[1]>=4)power*=0.85
+   if(tf.s===3&&tf.lv[1]>=6)power*=0.80
+  }
+  if(!this.classic&&target.base){
+   if(target.ward>this.tt)return
+   if(power>=target.hp&&this.tt<FINAL*TICKS){
+    f.points+=35;f.breaches++
+    target.hp=target.maxHp
+    target.ward=Math.min(FINAL*TICKS,this.tt+25*TICKS)
+    target.gold+=40
+    // A breach clears the siege and lets the defender rebuild.
+    for(const u of this.units)if(u.s!==target.s&&sq(u,target)<215**2){
+     const home=this.teams[u.s]
+     u.x=home.x+(u.id%7-3)*12;u.y=home.y+Math.sign(C.y-home.y)*70;u.focus=null
+    }
+    this.log(f.s,'Breached '+races[target.s][0]+' (+35 points)')
+    this.popup(target.x,target.y-55,'BREACH +35',races[f.s][2],2)
+    this.effect('nova',target,target,target.s,.65)
+    return
+   }
+  }
+  target.hp=Math.max(0,target.hp-power)
+  if(attacker&&!target.base&&!target.structure&&f.s===3&&f.lv[0]>=6){
+   attacker.hp=Math.min(attacker.max,attacker.hp+power*.30)
+  }
+  if(target.base){target.flash=.14;target.baseCalm=0}
+  else if(target.structure){
+   target.flash=.14;target.calm=0
+   if(!target.hp){
+    this.effect('dust',target,target,target.s,.55)
+    this.log(target.s,structInfo(target.s,target.kind).name+' destroyed')
+    if(attacker?.hero)this.grantHeroXp(f,18)
+    else if(f.hero&&sq(f.hero,target)<190**2)this.grantHeroXp(f,10)
+   }
+  }else{
+   target.hit=.12;target.calm=0
+   if(!target.hp){
+    f.kills++
+    this.effect('dust',target,target,target.s,.43)
+    if(target.hero){
+     this.teams[target.s].heroRevive=24
+     this.log(target.s,heroSpecs[target.s].name+' fallen (reviving in 24s)')
+     this.grantHeroXp(f,40)
+    }else{
+     if(attacker?.hero)this.grantHeroXp(f,22)
+     else if(f.hero&&sq(f.hero,target)<190**2)this.grantHeroXp(f,9)
+    }
+    if(f.s===1&&f.lv[2]>=6){f.gold+=6;f.total+=6}
+    if(f.s===3&&f.lv[2]>=6&&!target.hero&&f.army.length<this.popCap(f)&&this.rand()<.35){
+     this.spawn(f,false,target.x,target.y)
+    }
+   }
+  }
+ }
+ move(u,x,y,dt){
+  let dx=x-u.x,dy=y-u.y,d=Math.hypot(dx,dy)
+  if(d<2)return
+  let pace=(this.zone===1&&onIce(u)?1.45:this.zone===3&&!onRoad(u)?.65:1)*(u.haste>0?1.25:1)
+  if(u.role==='raid'&&this.teams[u.s].s===1&&this.teams[u.s].lv[0]>=6)pace*=1.25
+  let step=Math.min(d,u.speed*dt*pace)/d
+  u.x+=dx*step;u.y+=dy*step;u.walk=true;if(Math.abs(dx)>1)u.dir=Math.sign(dx)
+ }
+ nearBastion(u,f){
+  return sq(u,f)<270**2||(f.hero&&sq(u,f.hero)<190**2)
+ }
+ act(u,dt){
+  let f=this.teams[u.s]
+  u.cd-=dt;u.hit-=dt;u.swing-=dt;u.calm+=dt;u.walk=false
+  if(u.haste>0)u.haste-=dt
+  if(u.hero&&u.powerCd>0)u.powerCd=Math.max(0,u.powerCd-dt)
+  if(this.zone===4&&inOasis(u))u.hp=Math.min(u.max,u.hp+dt*5)
+  if(u.s===3)u.hp=Math.min(u.max,u.hp+dt*(u.calm>3?3:1))
+  if(f.lv[1]>=3&&u.calm>3)u.hp=Math.min(u.max,u.hp+dt*2)
+  if(f.lv[1]>=5&&this.nearBastion(u,f))u.hp=Math.min(u.max,u.hp+dt*2)
+  if(f.s===2&&f.lv[1]>=6)u.hp=Math.min(u.max,u.hp+dt*4)
+  if(f.s===0&&f.lv[1]>=6&&this.nearBastion(u,f))u.hp=Math.min(u.max,u.hp+dt*5)
+
+  if(u.hp<u.max*.23&&!f.alarm&&dist(u,f)<260&&this.t<150)u.healing=true
+  if(u.healing){
+   if(dist(u,f)<78)u.hp=Math.min(u.max,u.hp+dt*9)
+   else this.move(u,f.x,f.y,dt)
+   if(u.hp>u.max*.78||f.alarm)u.healing=false
+   return
+  }
+  let range=u.hero
+   ?heroSpecs[u.s].range+(u.bow&&f.lv[0]>=2?28:0)
+   :(u.bow?(u.s===1?66:72)+(f.lv[0]>=2?28:0)+(f.s===2?24:0)+(f.s===2&&f.lv[0]>=6?35:0):22)
+  let best=Infinity,enemy,reach=(range+65)**2
+  for(let v of this.units){
+   if(v.s===u.s||v.hp<=0||this.allied(u.s,v.s))continue
+   let ds=sq(u,v);if(ds>reach)continue
+   if(u.role==='home'&&sq(v,f)>220**2)continue
+   let rating=ds*(v===u.focus?.68:1)*(.78+.22*v.hp/v.max)*(v.hero?.85:1)
+   if(rating<best){best=rating;enemy=v}
+  }
+  let sReach=(range+76)**2
+  for(let b of this.structures){
+   if(b.s===u.s||b.hp<=0||this.allied(u.s,b.s))continue
+   let ds=sq(u,b);if(ds>sReach)continue
+   if(u.role==='home'&&sq(b,f)>220**2)continue
+   let rating=ds*(b===u.focus?.68:1)*(b.kind===0?1.08:1.22)
+   if(rating<best){best=rating;enemy=b}
+  }
+  let base=u.role==='raid'&&f.goal?.hp>0?f.goal:null
+  if(base&&dist(u,base)<range+46&&(!enemy||sq(u,enemy)>range**2||base.hp<base.maxHp*.18))enemy=base
+  u.focus=enemy
+  if(!enemy){this.move(u,u.tx,u.ty,dt);return}
+  let d=dist(enemy,u),limit=range+(enemy.base?46:enemy.structure?24:0)
+  if(d>limit){this.move(u,enemy.x,enemy.y,dt);return}
+  if(u.bow&&!enemy.base&&!enemy.structure&&d<45&&u.cd>.4&&sq(u,f)>65**2)this.move(u,u.x*2-enemy.x,u.y*2-enemy.y,dt)
+  if(Math.abs(enemy.x-u.x)>1)u.dir=Math.sign(enemy.x-u.x)
+
+  if(u.hero&&u.powerCd<=0&&f.s!==this.player){
+   this.castHeroPower(f)
+  }
+
+  if(u.cd<=0){
+   let spdMult=(f.lv[0]>=3?1.15:1)*(u.haste>0?1.30:1)*(u.bow&&f.s===2&&f.lv[0]>=6?1.30:1)*(!u.bow&&!u.hero&&u.s===2?1.08:1)*(u.bow&&!u.hero&&u.s===0?.92:1)
+   u.cd=((u.bow?1.52:1.06)+this.rand()*.18)/spdMult
+   u.swing=.24;u.calm=0
+   let baseDmg=u.hero?(heroSpecs[u.s].dmg*(1+(u.level-1)*.11)):(u.bow?(u.s===1?12:u.s===0?11:10):u.guard?(u.s===1?17:15):11)
+   let power=baseDmg*(f.lv[0]>=1?1.15:1)*(u.s===1?1.10:1)*(f.boon?.power??1)*(u.vet?1.20:1)
+   if(u.bow&&f.lv[0]>=4)power*=1.25
+   if(f.lv[1]>=5&&this.nearBastion(u,f))power*=1.20
+   if(f.s===1&&f.lv[1]>=6&&u.guard)power*=1.15
+   if(f.s===0&&f.lv[0]>=6){power*=1.25;if(!enemy.base&&!enemy.structure&&enemy.hp<enemy.max*.5)power*=1.20}
+   if(f.s===1&&f.lv[0]>=6&&u.role==='raid')power*=1.30
+   if(f.s===3&&f.lv[0]>=6)power*=1.25
+   if(enemy.base)power*=(f.lv[0]>=5?1.65:1)*(this.classic?1+Math.max(0,this.t-130)/37:this.t<FINAL?.68:2.5)
+   else if(enemy.structure)power*=(f.lv[0]>=5?1.50:1)*(this.classic?1+Math.max(0,this.t-130)/50:1)
+   this.hurt(enemy,power,f,u);this.effect(u.bow?factionUnits[u.s].proj:'spark',u,enemy,u.s)
+  }
+ }
+ updateStructures(dt){
+  for(let b of this.structures){
+   let f=this.teams[b.s]
+   if(b.hp<=0||!f||f.dead)continue
+   b.flash=Math.max(0,b.flash-dt);b.calm+=dt
+   if(f.lv[1]>=5&&b.calm>3&&b.hp<b.maxHp){
+    b.hp=Math.min(b.maxHp,b.hp+dt*4)
+   }
+   if(b.kind===0){
+    b.fire-=dt
+    if(b.fire<=0){
+     let best=175**2,target=null
+     for(let u of this.units){
+      if(u.hp<=0||u.s===b.s||this.allied(b.s,u.s))continue
+      let ds=sq(b,u)
+      if(ds<best){best=ds;target=u}
+     }
+     if(target){
+      let dmg=22*(f.lv[1]>=4?1.25:1)*(f.boon?.power??1)
+      b.fire=f.lv[1]>=5?1.05:1.35
+      this.hurt(target,dmg,f)
+      this.effect('watchbolt',b,target,b.s)
+     }
+    }
+   }else if(b.kind===2){
+    b.prod+=dt*(f.boon?.mine??1)
+    if(b.prod>=4.5){
+     b.prod-=4.5
+     let gain=Math.round(10*(f.lv[2]>=4?1.3:1))
+     f.gold+=gain;f.total+=gain
+     this.effect('coin',{x:b.x-34,y:b.y+12},b,b.s,.62)
+     if(b.s===this.player)this.popup(b.x,b.y-28,'+'+gain+'g','#ffe36b',.85)
+    }
+   }
+  }
+ }
+ keep(f,dt){
+  f.fire-=dt;f.cool-=dt;f.flash-=dt;f.plan-=dt;f.baseCalm=(f.baseCalm||0)+dt
+  if(f.lv[1]>=5&&f.baseCalm>3&&f.hp<f.maxHp){
+   f.hp=Math.min(f.maxHp,f.hp+dt*8)
+  }
+  if(f.heroRevive>0){
+   f.heroRevive-=dt
+   if(f.heroRevive<=0){
+    f.heroRevive=0
+    let prevLv=f._lastHeroLv||1,prevXp=f._lastHeroXp||0
+    this.spawnHero(f,prevLv,prevXp)
+    this.log(f.s,heroSpecs[f.s].name+' returned to battle')
+   }
+  }else if(f.hero){
+   f._lastHeroLv=f.hero.level;f._lastHeroXp=f.hero.xp
+  }
+  if(f.plan<=0){this.plan(f);f.plan=.48+this.rand()*.2}
+  this.science(f,dt)
+  for(let i=0;i<f.miners.length;i++){
+   f.miners[i]+=dt/6.4*(f.boon?.mine??1)
+   if(f.miners[i]>=1){
+    f.miners[i]--;let gain=Math.round(10*(f.lv[2]>=1?1.2:1)*(f.lv[2]>=4?1.3:1))
+    f.gold+=gain;f.total+=gain;this.effect('coin',f,f,f.s,.65)
+    if(f.s===this.player)this.popup(f.x+(f.x<C.x?24:-24),f.y-28,'+'+gain+'g','#ffe36b',.85)
+   }
+  }
+  if(f.s===0&&f.lv[2]>=6){
+   f.tributeTimer+=dt
+   if(f.tributeTimer>=15){
+    f.tributeTimer-=15;f.gold+=25;f.total+=25;this.effect('coin',f,f,f.s,.65)
+    if(f.s===this.player)this.popup(f.x,f.y-36,'+25g','#ffe36b',.95)
+   }
+  }
+  if(this.owner===f.s){
+   let bonus=dt*(this.zone===0?1.56:.78)*(f.lv[2]>=4?1.4:1)
+   f.gold+=bonus;f.total+=bonus
+  }
+  // Check queued construction (both Player & AI)
+  if(f.s!==this.player)this.autoBuild(f,dt)
+  else if(f.buildGoal>=0){
+   if(!this.nextPlot(f,f.buildGoal))f.buildGoal=-1
+   else if(f.gold>=structureSpecs[f.buildGoal].cost)this.tryBuild(f,f.buildGoal)
+  }
+  let cap=this.popCap(f)
+  let saving=f.buildGoal>=0&&(f.s===this.player||f.army.length>=4)
+  if(!saving&&f.cool<=0&&f.gold>=10&&f.army.length<cap){
+   f.gold-=10;f.paid++;this.spawn(f)
+   let halls=this.countStruct(f.s,1)
+   f.cool=(f.lv[2]>=5?0.74:1.05)*(1-halls*.10)
+   let freeMod=(f.s===2&&f.lv[2]>=6)?3:4
+   if(f.lv[2]>=3&&f.paid%freeMod===0&&f.army.length<cap-1){
+    this.spawn(f)
+    if(f.s===2&&f.lv[2]>=6&&f.army.length<cap-1)this.spawn(f)
+   }
+  }
+  // Castle defense: 2x base range (198) & power (26), scaling with Fortified Walls / Bastion / Bone Citadel
+  if(f.fire<=0){
+   let rangeSq=198**2
+   let targets=this.units.filter(u=>u.hp>0&&u.s!==f.s&&!this.allied(f.s,u.s)&&sq(u,f)<rangeSq).sort((a,b)=>sq(a,f)-sq(b,f))
+   let shots=(f.s===3&&f.lv[1]>=6)?3:(f.lv[1]>=5?2:1)
+   if(targets.length){
+    let baseRate=f.lv[1]>=5?.72:(f.lv[1]>=4?1.05:1.58)
+    let boltDmg=(f.lv[1]>=4?34:26)*(f.s===3&&f.lv[1]>=6?1.35:1)
+    f.fire=baseRate
+    for(let idx=0;idx<Math.min(shots,targets.length);idx++){
+     let primary=targets[idx]
+     this.hurt(primary,boltDmg,f)
+     this.effect('tower',f,primary,f.s)
+     if(f.lv[1]>=4){
+      for(let v of this.units)if(v!==primary&&v.hp>0&&v.s!==f.s&&!this.allied(f.s,v.s)&&sq(v,primary)<54**2){
+       this.hurt(v,boltDmg*.45,f)
+      }
+      this.effect('spark',primary,primary,f.s,.3)
+     }
+    }
+   }
+  }
+ }
+ shrine(dt){
+  let counts=[0,0,0,0]
+  for(let u of this.units)if(sq(u,C)<74**2)counts[u.s]+=(u.hero?1.5:1)
+  let max=Math.max(...counts),top=counts.indexOf(max)
+  if(!max||counts.lastIndexOf(max)!==top||this.owner===top){this.capture=0;this.candidate=-1;return}
+  if(this.candidate!==top){this.candidate=top;this.capture=0}
+  this.capture+=dt
+  if(this.capture>=4){
+   this.owner=top;this.capture=0;this.candidate=-1;this.log(top,'Shrine captured')
+   this.popup(C.x,C.y-32,races[top][0].toUpperCase()+' SHRINE',races[top][2],1.2)
+   this.grantHeroXp(this.teams[top],35)
+  }
+ }
+ step(dt){
+  if(this.state!=='play')return
+  this.tt++;this.t=this.classic?this.t+dt:this.tt/TICKS
+  if(!this.classic){
+   if(this.owner>=0){
+    const holder=this.teams[this.owner]
+    if(++holder.heldTicks%(4*TICKS)===0)holder.points++
+    if(this.tt===180*TICKS||this.tt===360*TICKS){
+     holder.points+=25
+     this.log(holder.s,'Shrine tribute (+25 points)')
+     this.popup(C.x,C.y-45,'TRIBUTE +25',races[holder.s][2],2)
+    }
+   }
+   if(this.tt===FINAL*TICKS)this.log(-1,'Final siege! Strongholds can now fall')
+  }
+  if(this.quest||this.zone>=0)battlefieldEvent(this)
+  if(this.t>=this.storm&&this.t-dt<this.storm){
+   this.log(-1,'The shrine unleashes the storm')
+   this.popup(C.x,C.y-42,'STORM UNLEASHED!','#ff966b',1.35)
+  }
+  if(this.t>=this.storm&&this.owner!==-1&&this.tt%45===0){
+   let owner=this.teams[this.owner]
+   for(let f of this.teams)if(f!==owner&&f.hp>0){
+    this.hurt(f,this.classic?75+(this.t-this.storm)*1.6:(this.t<FINAL?30:80+(this.t-FINAL)*1.7),owner);this.effect('storm',C,f,owner.s,.53)
+   }
+  }
+  for(let i=this.fx.length-1;i>=0;i--)if((this.fx[i].left-=dt)<=0)this.fx.splice(i,1)
+  for(let i=this.popups.length-1;i>=0;i--)if((this.popups[i].left-=dt)<=0)this.popups.splice(i,1)
+  for(let f of this.teams)if(f.hp>0)this.keep(f,dt)
+  this.updateStructures(dt)
+  let len=this.units.length
+  for(let i=0;i<len;i++){let u=this.units[(i+this.tt)%len];if(u.hp>0)this.act(u,dt)}
+  for(let i=0;i<len;i++){
+   let u=this.units[i]
+   for(let j=i+1;j<len;j++){
+    let v=this.units[j],ds=sq(u,v)
+    if(ds>105)continue
+    let d=Math.sqrt(ds)||1,gap=(10.2-d)*.26/d,x=(u.x-v.x||.05)*gap,y=(u.y-v.y||.05)*gap
+    u.x+=x;u.y+=y;v.x-=x;v.y-=y
+   }
+   for(let f of this.teams)if(f.hp&&sq(f,u)<44**2){
+    let d=dist(f,u)||1;u.x=f.x+(u.x-f.x)*44/d;u.y=f.y+(u.y-f.y)*44/d
+   }
+   for(let b of this.structures)if(b.hp>0&&sq(b,u)<22**2){
+    let d=dist(b,u)||1;u.x=b.x+(u.x-b.x)*22/d;u.y=b.y+(u.y-b.y)*22/d
+   }
+   u.x=clamp(u.x,72,1208);u.y=clamp(u.y,88,696)
+  }
+  for(let f of this.teams)if(!f.hp&&!f.dead){
+   f.dead=true;this.rank.push(f.s);this.log(f.s,'Stronghold fallen');if(f.s===this.owner)this.owner=-1
+   for(let b of this.structures)if(b.s===f.s)b.hp=0
+   for(let b of this.teams)if(b.goal===f)b.plan=0
+  }
+  this.structures=this.structures.filter(b=>b.hp>0&&!this.teams[b.s].dead)
+  this.units=this.units.filter(u=>u.hp>0&&!this.teams[u.s].dead)
+  this.refresh();this.shrine(dt)
+  let alive=this.teams.filter(f=>f.hp>0)
+  if(alive.length<=1){this.state='end';this.winner=alive[0]?.s??-1}
+  else if(!this.classic&&this.tt>=LIMIT*TICKS){
+   this.onPoints=true;this.state='end';alive.sort(byScore)
+   this.winner=alive[0].s
+   this.rank.push(...alive.slice(1).reverse().map(f=>f.s))
+  }
+ }
+}
+
+const provinces=[
+ {name:'Greenhaven',x:13,y:51,rule:'The shrine yields twice its usual gold.',prize:'+10 starting gold',need:[],hue:'#97dc73'},
+ {name:'Frostpass',x:35,y:24,rule:'Frozen roads speed up troops by 45%.',prize:'+8% troop health',need:[0],hue:'#97e3ff'},
+ {name:'Emberfall',x:35,y:77,rule:'The crater erupts every 20 seconds. Troops near the shrine lose 18 HP.',prize:'+10% troop damage',need:[0],hue:'#ff9868'},
+ {name:'Sunreach',x:62,y:24,rule:'Dunes slow movement by 35% outside the central trade route.',prize:'+20% research speed',need:[1],hue:'#ffe58b'},
+ {name:'Moonfen',x:62,y:77,rule:'Two enchanted pools heal nearby troops for 5 HP per second.',prize:'+10% mining speed',need:[2],hue:'#7ef4ca'},
+ {name:'Crownspire',x:86,y:51,rule:'Rivals start with 20 bonus gold. The shrine strikes enemy bases with 1:30 left.',prize:'The Shattered Crown',need:[3,4],hue:'#d4a0ff'}
+]
+const connected=[[0,1],[0,2],[1,3],[2,4],[3,5],[4,5]]
+const routeOpen=(i,held)=>provinces[i].need.every(x=>held.includes(x))
+function firstOpen(held){return provinces.findIndex((p,i)=>!held.includes(i)&&routeOpen(i,held))}
+const poolSites=[{x:424,y:384},{x:856,y:384}]
+function onIce(p){return Math.abs(Math.abs(p.x-640)*.47-Math.abs(p.y-384))<36&&Math.abs(p.x-640)<460}
+function inOasis(p){return poolSites.some(c=>sq(c,p)<64*64)}
+function onRoad(p){return Math.abs(p.y-384)<52||Math.abs(p.x-640)<56}
+function newRealm(team){
+ return {id:Math.floor(Math.random()*4294967296),team,held:[],losses:[0,0,0,0,0,0],growth:races.map(()=>[0,0,0]),active:null}
+}
+function validRoute(h){
+ return Array.isArray(h)&&h.length<=6&&new Set(h).size===h.length&&h.every((x,j)=>valid(x,5)&&routeOpen(x,h.slice(0,j)))
+}
+function realmCore(r){
+ if(!r||!valid(r.id,4294967295)||!valid(r.team,3)||!validRoute(r.held)||!Array.isArray(r.growth)||r.growth.length!==4||
+  r.growth.some(a=>!Array.isArray(a)||a.length!==3||!a.every(x=>valid(x,6))||a.reduce((x,y)=>x+y)>r.held.length))throw Error('Invalid realm')
+ return {id:r.id,team:r.team,held:r.held.slice(),growth:r.growth.map(x=>x.slice())}
+}
+function checkQuest(q,team){
+ const core=realmCore(q)
+ if(core.team!==team||!valid(q.zone,5)||!routeOpen(q.zone,q.held)||q.held.includes(q.zone)||!valid(q.aid,3)||
+  (q.ally!==-1&&(!valid(q.ally,3)||q.ally===team)))throw Error('Invalid mission')
+ return {...core,zone:q.zone,ally:q.ally,aid:q.aid}
+}
+function activeQuest(q,r){
+ return !!q&&!!r&&r.id===q.id&&q.team===r.team&&q.held.join()===r.held.join()&&!r.held.includes(q.zone)
+}
+function checkRealm(r){
+ if(!r)return null
+ let core=realmCore(r)
+ if(!Array.isArray(r.losses)||r.losses.length!==6||r.losses.some(n=>!valid(n,100000)))throw Error('Invalid progression')
+ let active=checkSlot(r.active)
+ if(active&&!activeQuest(active.quest,r))throw Error('Invalid campaign save')
+ return {...core,losses:r.losses.slice(),active}
+}
+function benefit(q,s){
+ let defender=s===q.team,h=q.held,[a,d,e]=q.growth[s]
+ if(defender)return {gold:(h.includes(0)?10:0)+10*q.aid,hp:h.includes(1)?1.08:1,power:h.includes(2)?1.1:1,study:h.includes(3)?1.2:1,mine:h.includes(4)?1.1:1}
+ return {gold:e*5+(q.zone===5?20:0),hp:1+d*.04,power:1+a*.04,study:1,mine:1}
+}
+function settle(g,fresh){
+ let q=g.quest,r=profile.realm
+ if(!activeQuest(q,r))return
+ if(r.active?.seed===session.seed)r.active=null
+ if(!fresh)return
+ if(g.winner!==g.player){r.losses[q.zone]++;return}
+ for(let f of g.teams)if(f.s!==g.player){
+  let k=sharedPaths.findIndex(branch=>branch[0][0]===f.history[0])
+  r.growth[f.s][k<0?f.style:k]++
+ }
+ r.held.push(q.zone);r.active=null
+}
+function battlefieldEvent(g){
+ if(g.pact>=0&&(g.tt>=900||g.teams[g.player].hp<=0||g.teams[g.pact].hp<=0||g.teams.filter(x=>x.hp>0).length<=2)){
+  g.log(-1,'Truce ended · '+races[g.pact][0]);g.pact=-1
+  for(let f of g.teams){f.plan=0;f.commit=0}
+ }
+ if(g.zone===2&&g.tt%300===0){
+  for(let u of g.units)if(sq(C,u)<115**2){
+   u.hit=.14;u.hp=Math.max(0,u.hp-18)
+   if(!u.hp){
+    g.effect('dust',u,u,u.s,.43)
+    if(u.hero){
+     g.teams[u.s].heroRevive=24
+     g.log(u.s,heroSpecs[u.s].name+' fallen (reviving in 24s)')
+    }
+   }
+   g.effect('spark',C,u,u.s,.42)
+  }
+  g.log(-1,'The crater erupts')
+ }
+}
+
+const field=document.querySelector('#field'), land=document.createElement('canvas')
+let ctx=field.getContext('2d'),H=736,M=290,D=60,T=0,seed=1
+const PAD_X=480,PAD_Y=320,LAND_W=MAP_W+PAD_X*2,LAND_H=MAP_H+PAD_Y*2
+let viewScale=1,viewOx=0,viewOy=0,landBg='#38683c'
+let stone=0;const dark='#242135', blue=['#152e69','#1849ae','#2776eb','#63ceff'],red=['#741e3a','#b9283e','#ed4341','#ff9469'],teams=[blue,red,['#0f473f','#0f8053','#37c275','#a5ff87'],['#472166','#703abb','#af63f2','#f9aaff']]
+function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const R=n=>Math.floor(rand()*n), round=Math.round, sin=Math.sin
+function box(c,x,y,w=1,h=1){ctx.fillStyle=terrainInk&&typeof c==="string"?terrainInk[c]||c:c;ctx.fillRect(round(x),round(y),round(w),round(h))}
+function oval(c,x,y,a,b){for(let j=-b;j<=b;j++){let v=round(a*Math.sqrt(1-j*j/(b*b)));box(c,x-v,y+j,2*v+1)}}
+function line(c,x,y,X,Y,w=1){let n=Math.max(Math.abs(X-x),Math.abs(Y-y),1);for(let i=0;i<=n;i++)box(c,x+(X-x)*i/n,y+(Y-y)*i/n,w,w)}
+function glow(x,y,r,c){let g=ctx.createRadialGradient(x,y,1,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'#ffec8200');box(g,x-r,y-r,2*r,2*r)}
+function cross(x,y,c='#fffbd6',r=2){box(c,x-r,y,2*r+1);box(c,x,y-r,1,2*r+1)}
+function local(x,y,flip=1,scale=1){ctx.save();ctx.translate(round(x),round(y));ctx.scale(flip*scale,scale)}
+function back(){ctx.restore()}
+function syncFieldSize(){
+ let w=Math.max(320,innerWidth||1280),h=Math.max(240,innerHeight||736)
+ let aspect=w/h
+ let compact=typeof document!=='undefined'&&document.querySelector?.('main')?.classList?.contains?.('compact')
+ let hudPad=compact?92:168
+ let needW=MAP_W+36,needH=MAP_H+hudPad
+ let baseW,baseH
+ if(aspect>=needW/needH){
+  baseH=needH;baseW=Math.round(baseH*aspect)
+ }else{
+  baseW=needW;baseH=Math.round(baseW/aspect)
+ }
+ field.width=baseW;field.height=baseH
+ viewScale=Math.min((baseW-24)/MAP_W,(baseH-hudPad)/MAP_H)
+ viewOx=(baseW-MAP_W*viewScale)/2
+ viewOy=(baseH-MAP_H*viewScale)/2-(compact?0:16*viewScale)
+ ctx=field.getContext('2d');if(ctx)ctx.imageSmoothingEnabled=false
+}
+function rock(x,y,k=5,g=false){
+ let p=g?['#673c25','#af621d','#f69f1c','#ffda32','#ffff96']:['#394548','#616b69','#939786','#bcbfac','#dfe2ba']
+ oval('#263f2a66',x+2,y+1,k+2,2)
+ for(let j=0;j<k;j++){
+  let a=round(k*(1-.5*j/k)),b=round(k*(1-.8*(j/k)**3))
+  box(p[0],x-a,y-j,a+b+1)
+  if(j>0&&j<k-1){box(p[1],x-a+1,y-j,a+b-1);box(p[2],x-a+1,y-j,a+1);box(p[3],x-a+1,y-j,round(a*.55))}
+  if(j===k-2)box(p[4],x-a+1,y-j,a+1)
+ }
+}
+function mine(x,y){
+ oval('#4a3a2877',x+2,y+6,33,9)
+ oval('#74613f',x,y+4,30,8)
+ box('#3c2419',x-18,y-14,4,16);box('#3c2419',x+14,y-14,4,16);box('#573423',x-20,y-16,38,4);box('#825034',x-19,y-16,36,2)
+ box('#19141d',x-14,y-12,28,13)
+ line('#5a5b6e',x-4,y+1,x-14,y+12,2);line('#5a5b6e',x+5,y+1,x-5,y+12,2)
+ for(let t=0;t<4;t++)line('#523222',x-6-t*2.5,y+2+t*2.5,x+4-t*2.5,y+2+t*2.5,2)
+ for(let j=0;j<14;j++)rock(x+R(38)-19,y+R(15)-6,6+R(10))
+ rock(x-7,y,13,true);rock(x+10,y-3,10,true);rock(x+2,y+6,8,true);rock(x+16,y+6,6,true);rock(x-17,y+6,6,true)
+ box('#3b2318',x+19,y-12,2,14);box('#ff9b26',x+18,y-15,4,4);box('#fff6a8',x+19,y-14,2,2)
+}
+function bush(x,y,w=9,t=0){
+ let pal=[['#174138','#206141','#41833f','#70ad3c','#afcd49'],['#173d37','#19563a','#2e7744','#53a040','#91bc41'],['#163b38','#19503d','#246941','#3c8d40','#72aa38']][t]
+ oval('#1f3b2266',x+3,y+1,w+3,3)
+ oval(pal[0],x,y-w*.5,w,round(w*.6))
+ for(let i=0;i<8;i++){
+  let a=x+R(w*1.6)-w*.8,b=y-R(w*.6)-w*.4,r=round(w*.4)
+  oval(pal[1],a,b,r,r);oval(pal[2],a-1,b-1,r-1,r-1);oval(pal[3],a-1,b-2,r-2,Math.max(1,r-3))
+  box(pal[4],a-2,b-r-1,2)
+ }
+}
+function pine(x,y,z,t){
+ let p=[['#163834','#1c503b','#287142','#47933e','#81b844'],['#133537','#164736','#1d613f','#2a8147','#59a945'],['#1b4030','#275338','#3d7132','#64962c','#a5c43e']][t]
+ oval('#1e381d70',x+4,y+1,round(z*.45),4);box('#342e22',x-3,y-14,6,14);box('#965527',x-2,y-9,2,8)
+ for(let l=0;l<3;l++){
+  let b=y-z*(.17+.20*l),w=round(z*(.32-l*.05)),h=round(z*.45)
+  for(let j=0;j<h;j++){
+   let a=round(w*(1-j/h)**1.25),yy=b-j
+   box(p[0],x-a-1,yy,a*2+3)
+   if(j>1){box(p[1],x-a,yy,a*2+1);box(p[2],x-a,yy,round(a*1.4));box(p[3],x-a,yy,round(a*.7)+1)}
+   if(j>3&&j%3===0){box(p[4],x-a,yy,2);box(p[3],x+R(a+1),yy,2)}
+  }
+  for(let i=-w;i<=w;i+=3){let yy=b-R(4);box(p[0],x+i,yy,2,4);box(i<0?p[3]:p[2],x+i,yy-2,2,3)}
+ }
+}
+function makeLand(z=-1){
+ terrainInk=biomeColors(z)
+ landBg=terrainInk?terrainInk['#287142']||'#284d34':'#1c4435'
+ H=736;land.width=LAND_W;land.height=LAND_H
+ syncFieldSize()
+ ctx=land.getContext('2d');seed=186+Math.max(0,z)*19
+ ctx.save();ctx.translate(PAD_X,PAD_Y)
+ box('#89ba46',-PAD_X,-PAD_Y,LAND_W,LAND_H)
+ for(let i=0;i<3600;i++){
+  let x=R(LAND_W)-PAD_X,y=R(LAND_H)-PAD_Y
+  oval(['#95c24b','#a1c94b','#78b345','#82b849'][R(4)],x,y,14+R(52),6+R(18))
+ }
+ for(let i=0;i<22000;i++){
+  let x=R(LAND_W)-PAD_X,y=R(LAND_H)-PAD_Y,c=['#669f39','#bacc52','#76ae3c','#b2d754'][R(4)]
+  box(c,x,y,1+R(5));if(i%3===0){box(c,x+2,y-2,1,2);box(c,x+4,y-1)}
+ }
+ for(let i=0;i<540;i++){
+  let x=R(LAND_W)-PAD_X,y=R(LAND_H)-PAD_Y
+  for(let j=0;j<3;j++){let a=x+R(14),b=y+R(10);box('#528b36',a,b,1,4);box(['#ffdb49','#fff1b1','#ff9042'][i%3],a,b,2,2)}
+ }
+
+ function trail(x,y,X,Y,r){
+  let n=round(Math.hypot(X-x,Y-y))
+  for(let i=0;i<n;i+=3){
+   let a=x+(X-x)*i/n,b=y+(Y-y)*i/n
+   for(let j=0;j<24;j++){
+    let t=rand()*6.28,k=Math.sqrt(rand())*r,c=k>r*.82?'#b9ba51':k>r*.68?'#cfa354':'#dfb664'
+    box(c,a+Math.cos(t)*k,b+sin(t)*k,2+R(6),1+R(4))
+   }
+  }
+  for(let i=0;i<n;i+=2){
+   let a=x+(X-x)*i/n,b=y+(Y-y)*i/n
+   oval('#eac071',a,b,round(r*.57)+R(3),round(r*.5)+R(3))
+  }
+  for(let i=0;i<n*2.2;i++){
+   let t=rand(),a=x+(X-x)*t,b=y+(Y-y)*t
+   box(['#dbab61','#f8d281','#d2a35a'][R(3)],a+R(r*2)-r,b+R(r*2)-r,2+R(4),1+R(3))
+  }
+ }
+ for(let [x,y] of coords){trail(x,y,C.x,C.y,29);trail(x,y,x+(x<C.x?1:-1)*142,y+(y<C.y?-1:1)*80,15)}
+ for(let y of [192,590])trail(216,y,1064,y,20)
+ for(let x of [216,1064])trail(x,192,x,590,22)
+ for(let i=0;i<420;i++){
+  let x=R(LAND_W)-PAD_X,y=R(LAND_H)-PAD_Y
+  if(x>100&&x<1180&&y>100&&y<655)continue
+  if(R(4)===1)bush(x,y,10+R(7),R(3));else rock(x,y,4+R(6))
+ }
+ // Northern bay extending seamlessly past the top edge
+ for(let y=-PAD_Y;y<82;y++){
+  let t=Math.max(0,y/84)
+  let w=round((182+Math.max(0,-y)*1.25)*Math.sqrt(1-t*t))+R(8)
+  for(let [j,c] of ['#639639','#c7b457','#835132','#673f2c','#a7f4da','#50d0cb','#269ec3','#258ab7'].entries()){
+   let v=w-j*5
+   if(v>0)box(c,640-v,y,2*v+1)
+  }
+  if(w>22)box('#6bd7e0',639-w+R(w*2-20)+10,y,4+R(10))
+  if(y%7===0&&w>44)box('#d9ffff',640-w+22+R(Math.max(4,w*2-44)),y,6+R(12))
+ }
+ let trees=[]
+ // Border & extended full-screen forest
+ for(let i=0;i<1380;i++){
+  let x=R(LAND_W)-PAD_X,y=R(LAND_H)-PAD_Y
+  if(x>78&&x<1202&&y>68&&y<684)continue
+  if(y<106&&Math.abs(x-640)<205+Math.max(0,-y)*1.25)continue
+  if(y>40&&y<115&&Math.abs(Math.abs(x-640)-420)<62)continue
+  trees.push([x,y])
+ }
+ for(let [x,y] of [[78,286],[72,324],[85,488],[1188,332],[1205,375],[1165,472],[420,76],[818,82],[442,692],[774,704],[828,712],[462,705]]){
+  for(let i=0;i<5;i++)trees.push([x+R(28)-14,y+R(26)-13])
+ }
+ for(let [x,y] of trees.sort((a,b)=>a[1]-b[1]))pine(x,y,32+R(32),R(3))
+ for(let i=0;i<130;i++){
+  let x=R(840)+220,y=R(490)+130
+  if(Math.abs(y-192)<48||Math.abs(y-590)<52||Math.abs(Math.abs(x-640)*.47-Math.abs(y-384))<58||Math.hypot(x-640,y-384)<110)continue
+  rock(x,y,3+R(6))
+ }
+ terrainInk=null;terrainDetails(z)
+ for(let [x,y] of coords){
+  let dx=x<C.x?1:-1,dy=y<C.y?-1:1
+  mine(x+dx*142,y+dy*80)
+  for(let i=0;i<5;i++)bush(x-52*dx+R(22),y+R(36),9+R(5),1)
+ }
+ // Ornate Shrine Dais with 8 radial stone slabs & corner obelisks
+ oval('#26202c66',642,389,84,63)
+ for(let [i,c] of ['#7d5c3e','#4b424d','#8b818c','#e7d2a0','#a99488','#746679','#b8a483'].entries())oval(c,640,384,80-i*3,60-i*3)
+ for(let i=0;i<32;i++){
+  let a=i*Math.PI/16;line('#655761',640+Math.cos(a)*64,384+sin(a)*46,640+Math.cos(a)*78,384+sin(a)*58)
+ }
+ for(let i=0;i<4;i++){
+  let x=640+(i%2?62:-62),y=384+(i<2?-37:37)
+  masonry(x-6,y-14,12,18);box('#736a7a',x-9,y-18,18,6);box('#eee1ba',x-9,y-18,18,3)
+  box('#ff9d2e',x-2,y-22,4,4);box('#fff6a6',x-1,y-21,2,2)
+ }
+ let sun=ctx.createRadialGradient(260,120,40,640,384,1040)
+ sun.addColorStop(0,'#fff3b816');sun.addColorStop(0.58,'#00000000');sun.addColorStop(1,'#090c1842')
+ ctx.fillStyle=sun;ctx.fillRect(-PAD_X,-PAD_Y,LAND_W,LAND_H)
+ ctx.restore()
+ ctx=field.getContext('2d');if(ctx)ctx.imageSmoothingEnabled=false
+}
+function shrine(g){
+ let p=g.owner<0?['#6f472d','#b57121','#ffba29','#fff68c']:teams[g.owner]
+ for(let i=0;i<64;i++){
+  let a=i*6.283/64
+  let active=g.candidate>=0&&i<64*g.capture/4
+  box(active?teams[g.candidate][2]:p[3],639+Math.cos(a)*56,383+sin(a)*40,active?5:4,active?4:3)
+ }
+ for(let i=0;i<4;i++){
+  let ox=640+(i%2?62:-62),oy=384+(i<2?-37:37)-22
+  glow(ox,oy,16,p[3]+'66')
+  box(p[2],ox-2,oy-round(sin(T*7+i)*2),4,4);box('#ffffea',ox-1,oy-round(sin(T*7+i)*2),2,2)
+ }
+ local(640,384,1,1.38)
+ oval('#58454d',0,2,18,10);oval('#e6c690',0,0,18,9);oval('#696176',0,0,14,7);oval(p[0],0,0,11,5);oval(p[2],0,-1,9,3)
+ let y=-20+round(sin(T*2.2)*2.5)
+ glow(0,y,42,p[3]+'cc')
+ if(g.owner>=0||g.t>=g.storm){
+  box(p[3]+'28',-6,y-58,13,60);box(p[3]+'44',-2,y-58,5,60)
+ }
+ for(let j=-14;j<=14;j++){
+  let w=round(9*(1-Math.abs(j)/14))
+  box(p[0],-w-1,y+j,w*2+3);box(p[2],-w,y+j,w*2+1);box(j<0?p[3]:p[1],-w,y+j,w)
+ }
+ cross(-3,y-4,'#ffffe4',3)
+ for(let j=0;j<4;j++){
+  let ang=T*1.8+j*1.5708,rx=round(Math.cos(ang)*22),ry=y+round(sin(ang)*7)
+  box(dark,rx-2,ry-2,5,5);box(p[2],rx-1,ry-1,3,3);box('#ffffff',rx-1,ry-1,1,1)
+ }
+ for(let j=0;j<10;j++){let v=(T*11+j*4)%40;box(p[3],sin(4*j+T)*19,-v,2,2)}
+ back()
+}
+function pennant(x,y,s,wide=15){
+ let p=teams[s];box('#412b26',x-1,y,2,18);box('#ffca43',x-1,y-1,3,3)
+ for(let i=1;i<=wide;i++){
+  let a=y+1+sin(T*4-i*.38)*1.5,b=i>wide*.7?round((i-wide*.7)*.8):0
+  box(p[0],x+i,a,1,10-b*2);box(p[2],x+i,a+1,1,7-b*2);box(p[3],x+i,a)
+  if(i>=4&&i<=8)box('#fff1aa',x+i,a+2+Math.abs(i-6),1,5-Math.abs(i-6)*2)
+ }
+}
+function masonry(x,y,w,h){
+ box(dark,x-1,y-1,w+2,h+2);box('#645775',x,y,w,h)
+ for(let j=0;j<h;j+=5){
+  for(let i=(j%10?-4:0);i<w;i+=8){
+   let a=Math.max(i,0),b=Math.min(i+7,w)-a
+   if(b<=0)continue
+   let c=stone===1?(i>w*.54?'#703729':'#a85e38'):stone===3?(i>w*.54?'#4c435e':'#796a8a'):stone===2?(i>w*.54?'#7b937b':'#d6d99a'):i>w*.54?'#89829b':i>w*.28?'#b4acb5':'#dbd2c3'
+   box(c,x+a,y+j,b,Math.min(4,h-j));box(i>w*.54?'#aba3ac':'#f1e7d0',x+a,y+j,b)
+  }
+ }
+}
+function roof(x,y,w,h,p){
+ for(let j=0;j<=h;j++){
+  let r=round(w*(1-j/h)**1.25)
+  box(dark,x-r-1,y-j,2*r+3)
+  if(j>1){box(p[0],x-r,y-j,r*2+1);box(p[j%4?1:0],x-r,y-j,round(r*1.5)+1);box(p[2],x-r,y-j,r+1);box(p[3],x-r,y-j,round(r*.42)+1)
+   if(j%4===0)box(p[1],x-r,y-j,r+1)
+  }
+ }
+ box('#ffd261',x-1,y-h-1,3,4)
+}
+function windowSlit(x,y){
+ box('#e4d7b6',x-2,y,5,9);box(dark,x-2,y,5,8);box(dark,x-1,y-1,3,1);box('#61435a',x-1,y+2,2,5);box('#ffbf48',x-1,y+4,2,3)
+}
+function castle(f,preview=false){
+ stone=f.s;let s=f.s,x=f.x,p=teams[s],mhp=f.maxHp||MAXHP,defLv=f.lv?.[1]||0
+ local(x,f.y+12,1,preview?.78:1.05)
+ oval('#2a421f89',2,4,52,13);oval('#856143',0,2,44,10);oval('#bf9863',0,0,43,8)
+ if(f.hp<=0){for(let i=-4;i<5;i++)rock(i*8,2,7+Math.abs(i*5)%9);back();return}
+ if(defLv>=5&&!preview){
+  for(let i=0;i<36;i++){let a=i*6.283/36+T*.8;box(p[3],Math.cos(a)*48,2+sin(a)*12,3,2)}
+ }
+ if(s===2){
+  // Elves: Silverwood Sanctuary with lush canopy, slender pearl spires & golden crescents
+  bush(-23,-36,24,1);bush(23,-36,24,0);bush(0,-56,22,1)
+  masonry(-14,-56,28,48);windowSlit(-6,-46);windowSlit(6,-46)
+  pennant(0,-94,s,18);roof(0,-54,18,30,p)
+  // Golden crescent moon finial
+  oval('#ffd65e',0,-86,5,5);oval('#1d2a24',2,-87,4,4)
+  for(let a of [-1,1]){
+   let xx=a*28
+   masonry(xx-7,-38,14,39);roof(xx,-38,13,30,p)
+   box('#399e5a',xx-8,-39,16,3);windowSlit(xx,-27)
+   box(p[0],xx-4,-15,8,12);box(p[3],xx-2,-13,4,8)
+   if(defLv>=5){
+    let px=a*41;masonry(px-4,-22,8,24);glow(px,-28,11,p[3]+'aa');oval('#9cffb5',px,-28,3,3)
+   }
+  }
+  masonry(-20,-24,40,28);box('#7ef5b5',-20,-25,40,2)
+ }else if(s===1){
+  // Orcs: Iron & Timber War Fortress with bone spikes, blazing braziers & gate tusks
+  for(let i=-40;i<=40;i+=6){box('#3b2024',i,-30,6,29);box('#8c4328',i+1,-29,3,25);line('#fff2c9',i+2,-30,i+2,-37,2)}
+  masonry(-18,-48,36,39)
+  // Slanted hide-draped central war roof
+  for(let j=0;j<=18;j++){let w=22-round(j*.75);box(dark,-w-1,-48-j,w*2+3);box(p[0],-w,-48-j,w*2+1);box(p[2],-w,-48-j,w)}
+  pennant(0,-84,s,20)
+  for(let a of [-1,1]){
+   let xx=a*29
+   masonry(xx-10,-33,20,34);masonry(xx-12,-37,24,6)
+   // Flaming war-brazier on top of each bastion
+   glow(xx,-43,14,'#ff772299');box('#ff6b1a',xx-5,-42,10,5);box('#ffdf66',xx-3,-44-round(sin(T*8+a)*2),6,5)
+   line('#4a292a',xx,-38,xx+11*a,-56,5);line('#ffe0af',xx+1,-39,xx+12*a,-57,3)
+   if(defLv>=5){
+    let px=a*42;masonry(px-4,-20,8,22);glow(px,-26,11,'#ff6e3baa');box('#ffae38',px-3,-28,6,5)
+   }
+  }
+  masonry(-21,-24,42,28)
+  // Giant curved ivory gate tusks
+  line('#f2e4be',-14,-2,-22,-18,4);line('#f2e4be',14,-2,22,-18,4)
+ }else if(s===3){
+  // Undead: Obsidian Necropolis with spiked rib-buttresses, skull arch & floating soul-orbs
+  masonry(-16,-54,32,46);windowSlit(-7,-44);windowSlit(7,-44)
+  // Jagged obsidian spire
+  for(let j=0;j<=28;j++){let w=Math.max(1,19-round(j*.65));box(dark,-w-1,-54-j,w*2+3);box(p[0],-w,-54-j,w*2+1);box(p[1],-w,-54-j,w)}
+  glow(0,-86,16,'#d96bffcc');oval('#8c2be2',0,-86,4,5);oval('#fff0ff',0,-87,2,2)
+  pennant(0,-98,s,18)
+  for(let a of [-1,1]){
+   let xx=a*28
+   masonry(xx-9,-38,18,39)
+   // Rib-cage bone buttresses
+   for(let r=0;r<3;r++)line('#e8dec8',xx+a*9,-8-r*9,xx+a*16,-12-r*9,2)
+   roof(xx,-38,13,20,p)
+   glow(xx,-62,15,'#dc77ffcc');oval('#682782',xx,-63,5,6);oval('#f8baff',xx,-64,3,4)
+   if(defLv>=5){
+    let px=a*41;masonry(px-4,-22,8,24);glow(px,-28,12,'#e382ffcc');oval('#f5baff',px,-28,3,4)
+   }
+  }
+  masonry(-20,-24,40,28)
+  // Carved skull keystone
+  box('#efe7ce',-6,-32,12,8);box(dark,-5,-30,3,3);box(dark,2,-30,3,3);box('#efe7ce',-4,-24,8,2)
+ }else{
+  // Humans: Royal Stone Citadel
+  masonry(-16,-51,32,42);windowSlit(-8,-43);windowSlit(8,-43)
+  pennant(0,-88,s,20);roof(0,-49,21,24,p)
+  for(let a of [-1,1]){
+   let xx=a*28
+   masonry(xx-9,-34,18,35);masonry(xx-11,-38,22,8);roof(xx,-38,14,19,p)
+   if(defLv>=5){
+    let px=a*41;masonry(px-4,-20,8,22);box('#ffd56b',px-5,-22,10,3);glow(px,-26,11,p[3]+'aa');oval(p[2],px,-26,3,3);box('#ffffea',px-1,-27,2,2)
+   }
+   windowSlit(xx,-26)
+   box(dark,xx-11,-5,22,9);box('#948ca1',xx-10,-4,20,7);box('#ebe3d0',xx-10,-4,20,2)
+   box(p[0],xx-5,-14,10,12);box(p[2],xx-4,-14,7,10);box('#ffdc71',xx-1,-12,2,6);box('#ffdc71',xx-3,-10,6,2)
+  }
+  masonry(-20,-24,40,28);masonry(-21,-28,42,6)
+  for(let i=-18;i<21;i+=9)masonry(i-3,-33,6,6)
+ }
+ if(defLv>=4){
+  glow(0,-58,15,p[3]+'aa');oval(dark,0,-58,4,4);oval(p[3],0,-58,3,3);box('#ffffff',-1,-59,2,2)
+  masonry(-38,-12,76,12)
+  for(let i=-36;i<=32;i+=8)masonry(i,-16,5,4)
+  for(let gx=-8;gx<=8;gx+=4)box('#3b4254',gx,-14,2,16)
+ }
+ // Gatehouse arch & torches
+ for(let j=0;j<3;j++){
+  let w=12-j*2,c=[dark,'#f1d8ae',s===3?'#270f3b':'#302332'][j]
+  oval(c,0,-9,w,w);box(c,-w,-9,2*w+1,14)
+ }
+ if(s===3)glow(0,-6,14,'#b94dff88')
+ for(let a of [-1,1]){
+  if(s!==3){
+   box('#844126',a===1?4:-8,-10,5,14);box('#c4763b',a*6,-10,1,14)
+   box('#352736',a===1?4:-8,-7,5,2);box('#352736',a===1?4:-8,0,5,2)
+  }
+  box(dark,a*15-1,-10,3,6)
+  box(s===3?'#b54cff':s===2?'#42e89c':'#ff8c1f',a*15-1,-14,3,5)
+  box(s===3?'#f8c4ff':s===2?'#d6ffe6':'#ffea79',a*15,-14+round(sin(T*9)),2,4)
+ }
+ for(let i=0;i<3;i++){box('#735361',-12-i,5+i*2,25+i*2,2);box('#dbcebc',-12-i,5+i*2,25+i*2)}
+ if(f.flash>0){glow(0,-13,42,'#ff4018dc')}
+ if(f.hp<mhp*.45)for(let i of [-27,8,24]){
+  for(let j=0;j<6;j++){let v=(T*18+j*4)%24;box(j%2?'#ff8b21':'#ffce37',i+sin(v+i)*3,-15-v,5-v/6,6-v/5)}
+ }
+ back()
+}
+function heroSprite(u){
+ let {s,x,y,level}=u,p=teams[s]
+ let floatY=s===3?round(sin(T*3.5+u.id)*2.5)-2:0
+ let b=(s===3?floatY:round(sin(T*(u.walk?12:4)+u.id))),a=u.swing>0
+ local(x,y,u.dir,1.24)
+ oval('#261d1499',0,1,10,3)
+ for(let i=0;i<8;i++){
+  let ang=T*2.4+i*.7854
+  box(p[3],round(Math.cos(ang)*12),round(sin(ang)*4)+1,2,2)
+ }
+ if(s!==3){
+  box(dark,-5,-4,4,5+(u.walk?b:0));box(dark,1,-4,4,5-(u.walk?b:0))
+ }
+ ctx.translate(0,b)
+ let flutter=round(sin(T*7+u.id))
+ box(p[0],-9,-14,6,13+flutter);box(p[1],-8,-13,4,11+flutter);box('#ffd452',-8,-14,5,2)
+ box(dark,-6,-13,12,10);box(p[1],-5,-12,10,8);box(p[2],-4,-12,8,7);box('#ffd452',-5,-6,10,2)
+ box(dark,-6,-21,12,9)
+ if(s===0){
+  box('#d7e0f0',-5,-20,10,7);box('#ffffff',-4,-20,6,5);box(dark,-1,-17,6,3)
+  box('#ffbe2e',-5,-24,10,3);box('#fff694',-3,-26,6,3)
+  if(a){
+   glow(12,-9,14,'#fff4a8aa')
+   box(dark,5,-11,19,5);box('#fffbe0',6,-10,17,3);box('#ffbe2e',7,-13,3,9)
+  }else{line(dark,6,-9,11,-21,4);line('#fffbe0',7,-9,12,-20,2);box('#ffbe2e',5,-11,7,3)}
+ }else if(s===1){
+  box('#6ea342',-4,-19,8,6);box('#97c956',-3,-19,5,4);box('#ff5640',-2,-17,5,2)
+  box('#f5ebd0',-7,-23,3,5);box('#f5ebd0',4,-23,3,5);box('#ffae38',-4,-22,8,2)
+  if(a){
+   glow(14,-8,14,'#ff8b5caa')
+   line(dark,5,-9,20,-6,5);box('#b9c6d6',13,-13,8,11);box('#ffffff',15,-12,5,9)
+  }else{line(dark,6,-7,12,-20,4);box('#9aa8ba',9,-23,7,9);box('#eef5ff',11,-22,4,7)}
+ }else if(s===2){
+  box('#1e6e48',-5,-21,10,8);box('#4ad982',-4,-22,8,3);box('#ffd4a3',-2,-18,6,5);box(dark,2,-17,1,2)
+  line('#7ef5b5',6,-20,12,-11,3);line('#7ef5b5',12,-11,6,-2,3);box('#ffffff',7,-19,1,16)
+  if(a)glow(10,-11,10,'#9cffc8bb')
+ }else{
+  box('#f2e8d5',-4,-20,8,7);box('#321347',-2,-18,2,3);box('#321347',2,-18,2,3)
+  box('#ffcf4a',-5,-23,10,2);box('#d978ff',-2,-25,4,2)
+  line('#4f2e24',7,-2,9,-22,3);glow(9,-23,9,'#ea8cffdd');oval('#b347ff',9,-23,4,4);oval('#ffffff',9,-23,1,1)
+ }
+ if(u.hit>0)glow(0,-10,16,'#ffedeaff')
+ box(dark,-10,-32,21,4);box('#ffcf47',-9,-31,Math.max(1,Math.ceil(19*u.hp/u.max)),2)
+ let pips=Math.min(10,level||1)
+ box(dark,-10,-37,21,4)
+ for(let i=0;i<pips;i++)box(i>=5?'#fff380':p[3],-9+i*2,-36,1,2)
+ back()
+}
+// 12 Distinct Faction Unit Models (Melee, Ranged, Guardian x 4 Factions)
+function soldier(u){
+ if(u.hero)return heroSprite(u)
+ let {s,x,y,bow,guard,vet}=u,p=teams[s]
+ let bob=round(sin(T*(u.walk?13:4)+u.id)),a=u.swing>0
+ let sc=(guard?(s===1?1.18:1.12):.90)*(vet?1.07:1)
+ local(x,y,u.dir,sc)
+ oval('#2e261888',0,0,guard?8.5:7,2.4)
+
+ if(s===0){
+  // HUMANS: Footman, Crossbowman, Templar
+  box(dark,-4,-3,3,4+(u.walk?bob:0));box(dark,1,-3,3,4-(u.walk?bob:0))
+  ctx.translate(0,bob)
+  if(guard){
+   // Templar: flowing blue cape, gilded plate, crowned greathelm, kite shield, heavy warhammer/sword
+   box(p[0],-8,-13,5,12);box(p[1],-7,-12,3,10)
+   box(dark,-6,-12,12,10);box('#b9c8de',-5,-11,10,8);box(p[2],-4,-11,8,7);box('#ffd44a',-5,-6,10,2)
+   box(dark,-5,-20,10,9);box('#dce6f5',-4,-19,8,7);box('#ffffff',-3,-19,5,4);box(dark,-2,-16,7,2);box(dark,1,-18,2,5)
+   box('#ffbe2e',-4,-22,8,3);box('#fff694',-2,-23,4,2)
+   if(a){box('#ffffff77',5,-11,15,6);box(dark,4,-9,15,4);box('#fffbe0',5,-8,13,2);box('#ffbe2e',7,-11,2,8)}
+   else{line(dark,5,-8,9,-19,4);line('#fffbe0',6,-8,10,-18,2);box('#ffbe2e',4,-10,7,2)}
+   box(dark,-7,-11,8,10);box('#ffd04a',-6,-10,6,8);box(p[2],-5,-9,4,6);box('#ffffff',-4,-8,2,4)
+  }else if(bow){
+   // Crossbowman: steel kettle hat, blue brigandine, horizontal wooden crossbow
+   box('#6e3f24',-7,-13,3,7);box('#fff2c2',-7,-15,3,2)
+   box(dark,-5,-11,10,9);box(p[1],-4,-10,8,7);box(p[2],-3,-10,6,6);box('#c99442',-4,-5,8,2)
+   box(dark,-5,-17,10,7);box('#ffcf9e',-3,-15,7,5);box(dark,2,-14,1,2)
+   box(dark,-7,-18,14,3);box('#a6b6cc',-6,-18,12,2);box('#eef5ff',-4,-19,8,2)
+   // Horizontal crossbow
+   box('#6e3d20',3,-9,10,3);box('#b8c7dc',9,-12,3,9);box('#fff6c9',11,-9,4,1)
+  }else{
+   // Footman: steel sallet, blue plume, heater shield & broadsword
+   box(dark,-5,-11,10,9);box(p[0],-4,-10,8,7);box(p[2],-3,-10,6,6);box('#e8ad41',-4,-5,8,2)
+   box(dark,-5,-17,10,7);box('#9eb0c9',-4,-16,8,5);box('#eef5ff',-3,-17,6,3);box(dark,-1,-14,6,2);box('#f5c998',2,-14,2,3)
+   box(p[2],-6,-20,7,3);box(p[3],-5,-21,4,2)
+   if(a){box('#ffffff66',5,-10,13,5);box(dark,4,-8,13,4);box('#f6f7d8',5,-7,11,2);box('#ffc14d',6,-10,2,6)}
+   else{line(dark,5,-7,8,-16,3);line('#ebf0ec',6,-7,9,-15,1);box('#ffcd45',4,-8,6,2)}
+   box(dark,-6,-10,7,8);box('#dad7cd',-5,-9,5,6);box(p[2],-4,-8,3,4)
+  }
+ }else if(s===1){
+  // ORCS: Grunt, Headhunter, Juggernaut
+  box('#486e2b',-5,-3,4,4+(u.walk?bob:0));box('#486e2b',1,-3,4,4-(u.walk?bob:0))
+  ctx.translate(0,bob)
+  if(guard){
+   // Juggernaut: massive horned iron brute with spiked pauldrons & colossal war-maul
+   box(dark,-7,-13,14,11);box('#5c8a35',-6,-12,12,9);box('#7db048',-5,-12,9,6);box(p[1],-6,-7,12,3)
+   box('#474c5c',-8,-14,5,5);box('#474c5c',3,-14,5,5);box('#f2e6c9',-8,-16,2,3);box('#f2e6c9',6,-16,2,3)
+   box(dark,-5,-21,10,9);box('#5c8a35',-4,-19,8,6);box('#424859',-5,-21,10,4);box('#ff4a38',-1,-17,5,2)
+   box('#f5ebd0',-7,-23,3,5);box('#f5ebd0',4,-23,3,5)
+   if(a){box('#ff966677',5,-11,16,7);line(dark,4,-9,19,-7,4);box('#6f798c',13,-14,8,11);box('#d8e2f0',15,-13,5,9)}
+   else{line(dark,5,-6,11,-20,4);box('#5c6678',8,-23,8,9);box('#cbd7e8',10,-22,4,7)}
+   box(dark,-7,-10,7,8);box('#592d27',-6,-9,5,6);box('#d8c8a8',-5,-8,2,2)
+  }else if(bow){
+   // Headhunter: lean red-warpainted orc with feather crest & raised throwing axe
+   box('#733324',-7,-12,3,6);box('#ccd6e3',-7,-14,3,3)
+   box(dark,-5,-11,10,9);box('#6ca13d',-4,-10,8,7);box(p[2],-4,-8,8,3);box('#8ec255',-3,-10,5,3)
+   box(dark,-4,-17,9,7);box('#6ca13d',-3,-16,7,5);box('#ff4a38',-2,-15,6,2);box('#fff1aa',3,-13,1,2)
+   box(p[2],-6,-21,6,4);box('#ffae38',-5,-22,4,2)
+   // Raised throwing axe/javelin
+   if(a){line('#693b22',4,-11,13,-14,2);box('#dbe5f0',10,-17,5,6);box(p[2],11,-15,3,2)}
+   else{line('#693b22',5,-7,9,-16,2);box('#dbe5f0',7,-18,5,5);box(p[2],8,-16,3,2)}
+  }else{
+   // Grunt: green hunched warrior, red harness, tusks, wicked iron cleaver
+   box(dark,-6,-11,12,9);box('#649639',-5,-10,10,7);box('#85ba4e',-4,-10,6,5);box(p[1],-5,-6,10,2);box('#525869',-6,-11,4,4)
+   box(dark,-5,-17,10,7);box('#649639',-4,-16,8,6);box('#85ba4e',-3,-16,5,4);box('#fff1aa',3,-13,1,3);box('#351729',1,-15,2,2)
+   box('#291c24',-3,-20,4,3);box('#ff6b4a',-2,-21,2,2)
+   if(a){box('#ffaa7766',5,-10,13,6);line(dark,4,-8,16,-7,3);box('#b5c2d1',10,-12,7,7);box('#ffffff',12,-11,4,5)}
+   else{line(dark,5,-6,9,-16,3);box('#9eaab8',7,-18,6,6);box('#eef5ff',9,-17,3,4)}
+   box(dark,-6,-9,6,6);box('#78342a',-5,-8,4,4);box('#ffd466',-4,-7,2,2)
+  }
+ }else if(s===2){
+  // ELVES: Bladedancer, Longbowman, Grove Warden (Treant!)
+  if(guard){
+   // Grove Warden (Treant): gnarled bark sentinel, glowing emerald eyes & chest rune, antler crown, living glaive
+   box('#472c1c',-5,-4,4,5+(u.walk?bob:0));box('#472c1c',1,-4,4,5-(u.walk?bob:0))
+   ctx.translate(0,bob)
+   box(dark,-7,-15,14,12);box('#5e3b24',-6,-14,12,10);box('#825434',-5,-14,7,8)
+   // Glowing emerald chest rune & moss shoulders
+   box('#45f08f',-2,-11,4,5);box('#d9ffe6',-1,-10,2,3)
+   box('#257d46',-7,-16,5,4);box('#257d46',2,-16,5,4);box('#64db79',-6,-17,4,2);box('#64db79',3,-17,4,2)
+   // Bark head + antlers
+   box(dark,-5,-22,10,8);box('#6e452b',-4,-21,8,6);box('#6effa8',-2,-18,2,2);box('#6effa8',2,-18,2,2)
+   line('#4f311e',-3,-22,-7,-27,2);line('#4f311e',3,-22,7,-27,2);box('#7ef59b',-8,-28,3,2);box('#7ef59b',6,-28,3,2)
+   // Living wood war-glaive
+   if(a){glow(13,-10,11,'#7ef5a899');line('#5c3a21',4,-8,18,-10,3);box('#a8ffce',13,-14,7,6)}
+   else{line('#5c3a21',6,-3,9,-22,3);box('#82f5b4',8,-25,5,7);box('#ffffff',9,-24,2,5)}
+  }else{
+   box('#1d4736',-3,-3,2,4+(u.walk?bob:0));box('#1d4736',1,-3,2,4-(u.walk?bob:0))
+   ctx.translate(0,bob)
+   if(bow){
+    // Longbowman: deep emerald hood, leaf cloak, tall golden recurved longbow
+    box(p[0],-7,-12,4,10);box('#fff2c2',-7,-16,3,3)
+    box(dark,-4,-11,9,9);box(p[1],-3,-10,7,7);box(p[2],-2,-10,5,6);box('#ffd452',-3,-5,7,1)
+    box(dark,-5,-18,10,8);box(p[1],-4,-17,8,7);box(p[2],-4,-18,7,3);box('#ffd9ad',0,-15,4,4);box(dark,2,-14,1,2)
+    // Tall recurved golden longbow + emerald nocked arrow
+    line('#d9a338',5,-19,10,-10,2);line('#d9a338',10,-10,5,-1,2);box('#fff6cf',6,-18,1,16)
+    line('#8cffb5',5,-10,13,-10,2)
+   }else{
+    // Bladedancer: agile emerald tunic, golden circlet, twin curved silver moon-blades!
+    box(p[0],-7,-12,4,9);box(p[2],-6,-11,2,7)
+    box(dark,-4,-11,9,9);box(p[1],-3,-10,7,7);box(p[2],-2,-10,5,6);box('#ffd452',-3,-6,7,2)
+    box(dark,-4,-17,9,7);box('#ffd9ad',-2,-15,6,5);box(dark,2,-14,1,2);box('#f5d87a',-4,-17,8,3);box('#ffd452',-3,-16,6,1)
+    line('#ebc990',-2,-13,-6,-15,2)
+    // Dual curved moon-blades!
+    if(a){
+     glow(10,-10,10,'#a8ffce88')
+     line('#d8f0ff',4,-9,16,-13,2);line('#ffffff',5,-8,15,-12,1)
+     line('#b8d8f0',-3,-8,-12,-14,2)
+    }else{
+     line('#e4f5ff',4,-7,11,-16,2);line('#ffffff',5,-7,10,-15,1)
+     line('#c4dff0',-4,-6,-10,-13,2)
+    }
+   }
+  }
+ }else{
+  // UNDEAD: Skeleton Warrior, Floating Necro Acolyte, Death Knight
+  if(guard){
+   // Death Knight: obsidian horned plate, blazing violet eyes, tattered mantle, huge runic scythe/greatsword
+   box(dark,-4,-3,3,4+(u.walk?bob:0));box(dark,1,-3,3,4-(u.walk?bob:0))
+   ctx.translate(0,bob)
+   box('#33144d',-8,-13,5,12);box(p[1],-7,-12,3,10)
+   box(dark,-6,-13,12,11);box('#322a45',-5,-12,10,9);box('#574875',-4,-12,7,7);box('#e3d9c5',-3,-9,6,2);box('#e3d9c5',-2,-6,4,1)
+   box(dark,-5,-21,10,9);box('#42365c',-4,-20,8,7);box('#f2e8d5',-3,-18,6,5);box('#ff5cff',-2,-17,2,2);box('#ff5cff',2,-17,2,2)
+   box('#d8cde8',-6,-24,2,5);box('#d8cde8',4,-24,2,5)
+   // Runic dark scythe/blade
+   if(a){glow(13,-10,13,'#d96bff99');line(dark,4,-9,19,-11,3);box('#f5a6ff',12,-15,8,5);box('#ffffff',14,-14,4,3)}
+   else{line('#4a3c63',6,-3,9,-22,3);line('#e38cff',9,-22,16,-18,3);box('#ffffff',11,-21,4,2)}
+  }else if(bow){
+   // Necro Acolyte: floating hooded purple robe, glowing eyes, crooked skull-orb staff
+   let floatBob=round(sin(T*3.8+u.id)*2.2)-2
+   ctx.translate(0,floatBob)
+   box(dark,-5,-12,10,12);box('#32134a',-4,-11,8,10);box(p[1],-3,-10,6,9);box(p[2],-2,-9,3,7)
+   box(dark,-5,-19,10,8);box('#2b1042',-4,-18,8,7);box(p[1],-3,-19,6,2);box('#f28cff',-1,-15,2,2);box('#f28cff',3,-15,2,2)
+   // Arcane staff with glowing purple orb
+   line('#52372d',6,-1,8,-19,2);glow(8,-20,8,'#e378ffcc');oval('#b347ff',8,-20,3,3);box('#ffffff',7,-21,2,2)
+  }else{
+   // Skeleton Warrior: exposed bone limbs & ribcage, purple shroud, rusted scimitar & bone buckler
+   box('#dfd5be',-3,-3,2,4+(u.walk?bob:0));box('#dfd5be',1,-3,2,4-(u.walk?bob:0))
+   ctx.translate(0,bob)
+   box('#3d1b59',-6,-11,4,9)
+   box(dark,-4,-11,8,8);box('#281c36',-3,-10,6,6);box('#ebe1cc',-3,-10,6,1);box('#ebe1cc',-3,-8,6,1);box('#ebe1cc',-2,-6,4,1);box('#ebe1cc',-1,-10,2,6)
+   box(dark,-4,-17,8,7);box('#f2e8d5',-3,-16,6,5);box('#9b30ff',-1,-15,2,2);box('#9b30ff',2,-15,1,2)
+   if(a){box('#df8aff66',4,-10,12,5);line(dark,4,-8,14,-11,3);line('#d0d6e0',5,-8,13,-10,2)}
+   else{line(dark,4,-6,8,-15,3);line('#bcc4d4',5,-6,9,-14,1)}
+   box(dark,-6,-10,6,7);box('#cfc4ae',-5,-9,4,5);box(p[2],-4,-8,2,3)
+  }
+ }
+
+ if(vet)cross(-4,-22,'#fff59e',1)
+ if(u.haste>0)cross(0,-24,'#ffaa55',2)
+ if(u.hit>0)glow(0,-8,12,'#ffedeaff')
+ if(u.hp<u.max){box(dark,-6,-25,13,3);box(p[3],-5,-24,Math.ceil(11*u.hp/u.max))}
+ back()
+}
+function worker(f,i){
+ let t=f.miners[i],s=f.s,dir=f.x<C.x?1:-1,q=Math.min(1,Math.max(0,(t<.5?t:1-t)*2.35)),p=teams[s]
+ let x=f.x+dir*(44+q*98)+i*6,y=f.y+(f.y<C.y?-52:74)*q
+ local(x,y,dir*(t<.5?1:-1),.95)
+ oval('#2e231990',0,0,6,2)
+ ctx.translate(0,round(sin(T*15+i)))
+ box(dark,-3,-3,3,4);box(dark,1,-3,3,4);box(p[0],-4,-9,8,7);box(p[2],-3,-8,6,5)
+ box('#5a3125',-4,-14,9,7);box(s===1?'#75a843':s===3?'#ebe1cc':'#ffbc77',0,-12,5,4);box(dark,3,-11,1,2)
+ box('#8b4e17',-5,-15,10,4);box('#ffb723',-4,-16,8,4);box('#ffe46a',-5,-13,11,2)
+ if(t>.5){box('#613319',-8,-10,6,8);box('#ffbd24',-8,-12,5,5);box('#fff47a',-7,-13,3,3)}
+ else{line('#693827',3,-5,8,-12,2);line(dark,6,-14,12,-10,2);line('#e8e4d6',6,-14,12,-10)}
+ back()
+}
+
+// 12 Distinct Faction Structures (Defense, Population, Resources x 4 Factions)
+function structureSprite(b,defLv=0){
+ let s=b.s,p=teams[s];stone=s
+ local(b.x,b.y+6,1,1.04)
+ oval('#263b1f77',1,2,23,7);oval('#7a5b3e',0,1,20,5);oval('#b5905c',0,0,18,4)
+
+ if(b.kind===0){
+  // DEFENSE STRUCTURES
+  if(s===0){
+   // Humans: Guard Spire
+   masonry(-9,-31,18,32);masonry(-11,-35,22,6)
+   for(let i=-10;i<=6;i+=8)masonry(i,-39,4,4)
+   roof(0,-37,13,17,p);windowSlit(0,-24)
+   box(p[0],-4,-11,8,10);box(p[2],-3,-11,6,8);box('#ffd870',-1,-9,2,5)
+   if(defLv>=4){glow(0,-55,11,p[3]+'aa');oval(dark,0,-55,3,3);oval(p[3],0,-55,2,2);box('#ffffff',-1,-56,1,1)}
+  }else if(s===1){
+   // Orcs: Spike Tower with blazing brazier
+   masonry(-10,-26,20,27)
+   box('#47271c',-11,-28,3,29);box('#47271c',8,-28,3,29);box('#693926',-13,-29,26,5)
+   // Palisade bone spikes around platform
+   for(let i=-12;i<=10;i+=6)line('#f2e4c2',i,-29,i+(i<0?-2:2),-36,2)
+   // Crimson warhide banner
+   box(p[0],-6,-22,12,11);box(p[2],-5,-21,10,8);box('#ffdf78',-2,-19,4,4)
+   // Flaming brazier pit at top
+   box('#2d2530',-7,-33,14,5)
+   glow(0,-37,15,defLv>=4?'#ff5e1fcc':'#ff8a2899')
+   box('#ff6b1a',-5,-36,10,4);box('#ffdf66',-3,-38-round(sin(T*9+b.id)*2),6,4);box('#ffffcc',-1,-39-round(sin(T*9+b.id)*2),2,3)
+  }else if(s===2){
+   // Elves: Moon Spire with emerald canopy & floating prism
+   masonry(-7,-32,14,33);box('#eef5e4',-5,-31,4,30)
+   bush(-7,-29,8,1);bush(7,-29,8,0);windowSlit(0,-19)
+   // Twin crescent horns holding a floating starlight crystal
+   line('#ffd65e',-7,-33,-11,-43,2);line('#ffd65e',7,-33,11,-43,2)
+   let fy=-42+round(sin(T*3.2+b.id)*2)
+   glow(0,fy,defLv>=4?16:12,'#82ffb4bb')
+   for(let j=-6;j<=6;j++){let w=max1(4-round(Math.abs(j)*.6));box('#166b48',-w-1,fy+j,w*2+3);box('#7ef5b5',-w,fy+j,w*2+1);box('#ffffff',-1,fy+j,2)}
+  }else{
+   // Undead: Bone Obelisk with crackling soul-orb
+   for(let j=0;j<32;j++){let w=10-round(j*.16);box(dark,-w-1,-j,w*2+3);box(j%6<3?'#3b3252':'#574a75',-w,-j,w*2+1);box('#7c6aa3',-w,-j,Math.max(2,w-2))}
+   // Rib-cage bone spikes jutting out
+   for(let r=0;r<3;r++){line('#ebe1cc',-9,-8-r*8,-14,-11-r*8,2);line('#ebe1cc',9,-8-r*8,14,-11-r*8,2)}
+   box('#d478ff',-1,-24,2,14)
+   let oy=-38+round(sin(T*3.6+b.id)*2)
+   glow(0,oy,defLv>=4?17:13,'#d96bffcc');oval('#5c1d8c',0,oy,5,5);oval('#f2a8ff',0,oy,3,3);box('#ffffff',-1,oy-1,2,2)
+  }
+ }else if(b.kind===1){
+  // POPULATION STRUCTURES
+  if(s===0){
+   // Humans: Knight Hall
+   masonry(-15,-16,30,17)
+   box('#472b1c',-15,-16,2,17);box('#472b1c',13,-16,2,17);box('#472b1c',-15,-10,30,2)
+   for(let j=0;j<=13;j++){let w=17-round(j*.85);box(dark,-w-1,-16-j,w*2+3);box(p[0],-w,-16-j,w*2+1);box(p[2],-w,-16-j,w+2);box(p[3],-w,-16-j,Math.max(2,round(w*.4)))}
+   masonry(7,-31,5,10)
+   let sm=(T*10+b.id)%14;box('#dad6e466',9+round(sin(T*3+b.id)*2),-33-sm,3,3)
+   box(dark,-4,-9,8,10);box('#804224',-3,-8,6,9);box('#ffbd4a',-2,-6,4,4)
+   windowSlit(-10,-13);windowSlit(10,-13);pennant(-12,-35,s,9)
+  }else if(s===1){
+   // Orcs: War Camp (spiked warhide dome with bone tusks & smoke pit)
+   for(let j=0;j<=22;j++){
+    let w=round(18*Math.sqrt(1-(j/24)**2))
+    box(dark,-w-1,-j,w*2+3);box(j%4===0?'#6e2620':p[0],-w,-j,w*2+1);box(p[2],-w,-j,Math.max(2,round(w*.75)))
+   }
+   // Curved ivory tusk ribs crossing the camp
+   line('#f2e4be',-16,-2,-6,-24,3);line('#f2e4be',16,-2,6,-24,3)
+   box(dark,-5,-10,10,11);box('#2b151c',-4,-9,8,10);box('#ff7b24',-2,-4,4,4)
+   let sm=(T*12+b.id)%15;box('#54485488',round(sin(T*3.5+b.id)*2),-25-sm,4,3)
+   pennant(-15,-30,s,10)
+  }else if(s===2){
+   // Elves: Star Pavilion (curved emerald leaf pagoda & white marble pillars)
+   box('#d8dfc4',-14,-2,28,3)
+   for(let px of [-12,-5,5,12])box('#eef5e4',px,-15,3,14)
+   glow(0,-8,11,'#a8ffce66');box('#2a6b4e',-4,-12,8,11);box('#d9ffe6',-2,-10,4,7)
+   // Layered sweeping emerald-and-gold canopy roof
+   for(let j=0;j<=14;j++){
+    let w=round(20-j*1.05+(j<3?2:0))
+    box(dark,-w-1,-14-j,w*2+3);box(p[0],-w,-14-j,w*2+1);box(p[2],-w,-14-j,w+2);if(j%4===0)box('#ffd65e',-w,-14-j,w*2+1)
+   }
+   oval('#ffd65e',0,-31,4,4);oval('#163834',1,-32,3,3)
+  }else{
+   // Undead: Crypt Vault (domed gothic bone mausoleum with glowing violet portal)
+   masonry(-15,-17,30,18)
+   for(let j=0;j<=12;j++){
+    let w=round(16*Math.sqrt(1-(j/14)**2))
+    box(dark,-w-1,-17-j,w*2+3);box('#352a4d',-w,-17-j,w*2+1);box(p[1],-w,-17-j,w)
+   }
+   // Iron roof spikes
+   for(let sx of [-13,0,13])line('#b5adc9',sx,-17-(sx?1:11),sx,-25-(sx?1:10),2)
+   // Glowing violet crypt doorway + skull keystone
+   oval(dark,0,-6,6,8);box(dark,-6,-6,12,7);glow(0,-6,12,'#c45cff99');oval('#b347ff',0,-5,4,6);box('#f8c4ff',-1,-8,2,5)
+   box('#efe7ce',-3,-16,6,4);box(dark,-2,-15,1,2);box(dark,1,-15,1,2)
+   let sp=(T*11+b.id)%16;box('#e39cff88',sin(T*4+b.id)*7,-20-sp,2,3)
+  }
+ }else{
+  // RESOURCE STRUCTURES
+  if(s===0){
+   // Humans: Windmill
+   masonry(-11,-24,22,25);roof(0,-24,13,12,p)
+   box(dark,-4,-9,8,10);box('#ff8b24',-3,-8,6,8);box('#fff296',-2,-6,4,4)
+   box('#9e5a16',11,-4,7,5);box('#ffcf38',12,-5,5,4);box('#fff69e',12,-5,3,2)
+   let ang=T*1.9+b.id
+   for(let k=0;k<4;k++){
+    let a=ang+k*1.5708,cx=0,cy=-20,ex=round(Math.cos(a)*17),ey=cy+round(sin(a)*17)
+    line('#4a2d1e',cx,cy,ex,ey,2)
+    let sx=round(Math.cos(a+.28)*14),sy=cy+round(sin(a+.28)*14)
+    line('#f5e5ba',round(cx+ex*.35),round(cy+(ey-cy)*.35),sx,sy,3)
+   }
+   oval(dark,0,-20,3,3);oval('#ffcf54',0,-20,2,2)
+  }else if(s===1){
+   // Orcs: Slag Forge (molten furnace, chimney, sparks & gold ingots)
+   masonry(-14,-18,28,19);masonry(5,-33,8,16)
+   // Rising dark smoke & orange sparks from chimney
+   let sm=(T*14+b.id)%18
+   box('#3d323d88',8+round(sin(T*4+b.id)*2),-35-sm,5,4)
+   box('#ffaa38',9-round(sin(T*7+b.id)*3),-34-(sm*1.3)%18,2,2)
+   // Molten furnace arch
+   oval(dark,-3,-6,7,7);box(dark,-10,-6,14,7);glow(-3,-6,14,'#ff6a18aa')
+   oval('#ff5a14',-3,-5,5,5);box('#ffdf66',-5,-7,4,4);box('#ffffcc',-4,-6,2,2)
+   // Anvil + smelted gold bars
+   box('#474c5c',10,-5,8,5);box('#9ca7bd',10,-6,8,2)
+   box('#ffcf38',-16,-4,6,4);box('#fff69e',-15,-5,4,2)
+  }else if(s===2){
+   // Elves: Sun Well (alabaster mana spring with shimmering water & rising gold motes)
+   oval(dark,0,-5,16,9);oval('#dce4cf',0,-6,15,8);oval('#eef5e4',0,-7,13,6)
+   oval('#26a8b8',0,-7,11,5);oval('#7ef5d8',0,-7,8,3)
+   // Twin arched silverwood boughs + golden sun crest
+   line('#cfd9bd',-13,-7,-8,-25,3);line('#cfd9bd',13,-7,8,-25,3);line('#cfd9bd',-8,-25,8,-25,3)
+   bush(-11,-24,7,1);bush(11,-24,7,0)
+   glow(0,-14,15,'#ffe87588')
+   for(let j=0;j<5;j++){let my=-8-((T*14+j*5+b.id)%19);box(j%2?'#fff69e':'#82ffcf',round(sin(T*3+j*1.7)*7),my,2,2)}
+   oval('#ffd65e',0,-27,4,4);box('#ffffff',-1,-28,2,2)
+  }else{
+   // Undead: Soul Altar (obsidian dais, curved bone pillars & spinning necromantic gold vortex)
+   masonry(-14,-6,28,7);masonry(-10,-10,20,5)
+   line('#dfd5be',-12,-10,-15,-27,3);line('#dfd5be',12,-10,15,-27,3)
+   box('#3b2f54',-14,-20,4,10);box('#3b2f54',10,-20,4,10)
+   let cy=-20+round(sin(T*3+b.id)*2)
+   glow(0,cy,16,'#cf6effaa')
+   for(let k=0;k<6;k++){
+    let a=T*2.8+k*1.0472
+    box(k%2?'#ffdf66':'#e696ff',round(Math.cos(a)*10),cy+round(sin(a)*5),3,3)
+   }
+   oval('#7d26cf',0,cy,4,5);oval('#ffea85',0,cy,2,3)
+  }
+ }
+ if(b.flash>0)glow(0,-14,22,'#ff4a1cdc')
+ if(b.hp<b.maxHp){
+  box(dark,-16,7,32,5);box(p[2],-15,8,Math.max(1,Math.ceil(30*b.hp/b.maxHp)),3);box(p[3],-15,8,Math.max(1,Math.ceil(30*b.hp/b.maxHp)),1)
+ }
+ back();stone=0
+}
+const max1=v=>Math.max(1,v)
+
+function draw(g,t){
+ T=t
+ ctx.fillStyle=landBg;ctx.fillRect(0,0,field.width,field.height)
+ ctx.save()
+ ctx.translate(viewOx,viewOy)
+ ctx.scale(viewScale,viewScale)
+ ctx.drawImage(land,-PAD_X,-PAD_Y)
+ shrine(g);weather(g,t)
+ let pf=g.teams[g.player]
+ if(pf&&!pf.dead&&g.state==='play'){
+  if(pf.stance===2){
+   for(let i=0;i<24;i++){let a=i*6.283/24+T;box('#ffdf78',C.x+Math.cos(a)*76,C.y+sin(a)*54,4,3)}
+  }else if(pf.stance===3&&pf.goal&&!pf.goal.dead){
+   for(let i=0;i<24;i++){let a=i*6.283/24-T*1.4;box('#ff7256',pf.goal.x+Math.cos(a)*56,pf.goal.y+sin(a)*34,4,3)}
+  }
+ }
+ for(let f of g.teams){
+  castle(f)
+  if(f.dead)continue
+  let x=f.x+(f.x<C.x?142:-142),y=f.y+(f.y<C.y?-80:80)
+  cross(x+8,y-8,'#fffccc',round(3+sin(4*T)*2));f.miners.forEach((v,i)=>worker(f,i))
+  if(f.ward>g.tt){
+   for(let j=0;j<20;j++){
+    const a=j*Math.PI/10+g.t*.5
+    box('#86efff',f.x+Math.cos(a)*57,f.y-8+Math.sin(a)*44,4,3)
+   }
+  }
+  let p=teams[f.s],mhp=f.maxHp||MAXHP
+  box(dark,f.x-36,f.y+28,72,7);box(p[2],f.x-35,f.y+29,Math.ceil(f.hp/mhp*70),5);box(p[3],f.x-35,f.y+29,Math.ceil(f.hp/mhp*70),2)
+  if(g.player===f.s){local(f.x-47,f.y+30,1,1.25);box('#663b19',-6,-3,13,8);box('#ffcd45',-5,-2,11,6);for(let i of [-5,-1,3])box('#fff589',i,-5,3,5);back()}
+ }
+ if(pf&&!pf.dead&&g.state==='play'&&pf.buildGoal>=0){
+  let plot=g.nextPlot(pf,pf.buildGoal)
+  if(plot){
+   let sp=structInfo(pf.s,pf.buildGoal)
+   for(let i=0;i<16;i++){let a=i*6.283/16+T*2;box('#ffdf78',plot.x+Math.cos(a)*20,plot.y+4+sin(a)*8,3,2)}
+   ctx.save();ctx.font='bold 11px "Trebuchet MS",Arial,sans-serif';ctx.textAlign='center'
+   let lbl=sp.name+' '+Math.floor(pf.gold)+'/'+sp.cost+'g'
+   ctx.fillStyle='#101322';ctx.fillText(lbl,plot.x+1,plot.y-13);ctx.fillStyle='#ffe37d';ctx.fillText(lbl,plot.x,plot.y-14)
+   ctx.restore()
+  }
+ }
+ stone=0
+ let actors=[...g.structures,...g.units].sort((a,b)=>a.y-b.y)
+ for(let a of actors){if(a.structure)structureSprite(a,g.teams[a.s].lv[1]);else soldier(a)}
+ for(let e of g.fx){
+  let k=1-e.left/e.d,x=e.x,y=e.y-8,X=e.X,Y=e.Y-9,p=teams[e.s]
+  if(e.type==='coin'){
+   glow(x+34,y-36-k*22,9,'#ffe65266')
+   oval('#9c5922',x+34,y-36-k*22,5,5);oval('#ffe652',x+34,y-37-k*22,4,4);continue
+  }
+  if(e.type==='storm'){
+   glow(X,Y,22,p[3]+'aa')
+   line(p[0],x,y-16,X,Y,7);line(p[2],x,y-16,X,Y,4);line('#ffffff',x,y-16,X,Y,2);continue
+  }
+  if(e.type==='nova'||e.type==='cleave'||e.type==='soulstorm'){
+   let r=round(25+k*122)
+   let col=e.type==='nova'?'#fff39c':e.type==='cleave'?'#ff9868':'#df8aff'
+   glow(x,y-6,r,col+'77')
+   for(let j=0;j<28;j++){let a=j*6.283/28+k*2.2;box(col,x+Math.cos(a)*r,y-6+sin(a)*r*.65,5,3)}
+   for(let j=0;j<16;j++){let a=j*6.283/16-k*1.5;box('#ffffff',x+Math.cos(a)*r*.6,y-6+sin(a)*r*.4,3,2)}
+   continue
+  }
+  if(e.type==='levelup'){
+   glow(x,y-12-k*28,28,'#ffe66ebb')
+   for(let j=0;j<12;j++)box('#fff8a8',x+sin(j*1.9)*16,y-k*40-j*3,3,4)
+   continue
+  }
+  if(e.type==='build'){
+   let r=round(10+k*26)
+   glow(x,y-8,r,'#ffe68088')
+   for(let j=0;j<12;j++){let a=j*6.283/12+k;box(j%2?'#fff6b8':'#e6cf98',x+Math.cos(a)*r,y-4+sin(a)*r*.5,4-2*k,4-2*k)}
+   continue
+  }
+  if(e.type==='tower'||e.type==='watchbolt'){
+   y-=e.type==='tower'?42:30
+   let a=x+(X-x)*k,b=y+(Y-y)*k-(e.type==='tower'?14:10)*sin(k*Math.PI)
+   let k0=Math.max(0,k-.14),a0=x+(X-x)*k0,b0=y+(Y-y)*k0-(e.type==='tower'?14:10)*sin(k0*Math.PI)
+   glow(a,b,e.type==='tower'?13:9,p[3]+'bb')
+   line(p[1],a0,b0,a,b,e.type==='tower'?5:4);line(p[3],a0,b0,a,b,e.type==='tower'?3:2);box('#ffffff',a-1,b-1,3,3)
+   continue
+  }
+  if(e.type==='axe'){
+   let a=x+(X-x)*k,b=y+(Y-y)*k-16*sin(k*Math.PI),spin=k*14
+   line('#693b22',a-Math.cos(spin)*4,b-sin(spin)*4,a+Math.cos(spin)*4,b+sin(spin)*4,2)
+   box('#e2ecf7',a+Math.cos(spin)*3-2,b+sin(spin)*3-2,4,4);box('#ff7052',a,b,2,2)
+   continue
+  }
+  if(e.type==='orb'){
+   let a=x+(X-x)*k,b=y+(Y-y)*k-8*sin(k*Math.PI)
+   glow(a,b,9,'#d96bffcc');oval('#7d26cf',a,b,3,3);box('#ffffff',a-1,b-1,2,2)
+   continue
+  }
+  if(e.type==='bolt'||e.type==='arrow'||e.type==='volley'){
+   let a=x+(X-x)*k,b=y+(Y-y)*k-12*sin(k*Math.PI)
+   let k0=Math.max(0,k-.12),a0=x+(X-x)*k0,b0=y+(Y-y)*k0-12*sin(k0*Math.PI)
+   if(e.type==='volley'||e.type==='arrow')glow(a,b,e.type==='volley'?9:6,'#8cffbe88')
+   line(dark,a0,b0,a,b,e.type==='volley'?4:3)
+   line(e.type==='volley'||e.type==='arrow'?'#a8ffce':p[3],a0,b0,a,b,2);box('#ffffff',a,b,3,2)
+  }else for(let j=0;j<8;j++)box(e.type==='dust'?'#f0db9d':j%2?'#fffddb':'#ffb53b',X+sin(j*4.2)*k*14,Y+Math.cos(j*4.2)*k*14,4-2*k,4-2*k)
+ }
+ if(g.popups?.length){
+  ctx.save()
+  ctx.font='bold 14px "Trebuchet MS",Arial,sans-serif'
+  ctx.textAlign='center'
+  for(let pop of g.popups){
+   let k=1-pop.left/pop.d
+   ctx.globalAlpha=Math.min(1,(1-k)*1.8)
+   let px=round(pop.x),py=round(pop.y-k*26)
+   ctx.fillStyle='#121524'
+   ctx.fillText(pop.text,px+1,py+1)
+   ctx.fillText(pop.text,px-1,py)
+   ctx.fillStyle=pop.color
+   ctx.fillText(pop.text,px,py)
+  }
+  ctx.restore()
+ }
+ ctx.restore()
+}
+
+// The menu atlas and battlefield art use the same pixel grid and drawing primitives.
+let terrainInk=null
+function biomeColors(z){
+ if(z<0)return null
+ let colors=[
+ ['#86bb50','#54994b','#aaca51','#eec276','#38683c','#77b153','#3e9eb3'],
+ ['#cbeced','#98becf','#f3ffff','#9ccdda','#284967','#90cadd','#80dfff'],
+ ['#9d5650','#723e49','#c67351','#e38d51','#48283e','#b9462f','#ff6f28'],
+ ['#e9b766','#b88650','#ffdc7f','#ffe49a','#774631','#cb8041','#3bbdb2'],
+ ['#459683','#366f70','#7dc98c','#96c17d','#19364e','#45817e','#56e7d7'],
+ ['#7669ac','#534989','#a986c7','#c69dbb','#241d53','#7653aa','#9877ff']
+ ][z]
+ let out={},base=['#89ba46 #95c24b #82b849','#78b345 #669f39 #76ae3c #528b36 #92a13e','#a1c94b #bacc52 #b2d754','#eac071 #f8d281 #dfb664','#163834 #133537 #1b4030 #1c503b #164736 #275338','#47933e #2a8147 #64962c #81b844 #59a945 #a5c43e','#269ec3 #258ab7']
+ base.forEach((g,i)=>g.split(' ').forEach(c=>out[c]=colors[i]))
+ for(let key of ['#287142','#1d613f','#3d7132'])out[key]=colors[1]
+ out['#b9ba51']=colors[0];out['#cfa354']=colors[1];out['#dbab61']=colors[1];out['#d2a35a']=colors[1]
+ return out
+}
+function drawRegionMap(canvas,r){
+ const old=ctx
+ canvas.width=480;canvas.height=278;ctx=canvas.getContext('2d')
+ seed=273
+ box('#13415a',0,0,480,278)
+ // Subtle latitude/longitude chart lines
+ for(let gx=60;gx<480;gx+=60)box('#1e5773',gx,0,1,278)
+ for(let gy=55;gy<278;gy+=55)box('#1e5773',0,gy,480,1)
+ for(let i=0;i<700;i++){
+  let x=R(480),y=R(278)
+  oval(['#194c69','#1e5570','#18405e'][R(3)],x,y,4+R(18),1+R(3))
+  box('#30738a',x,y,2+R(6))
+  if(i%6===0)box('#8ad0d4',x+3,y+1,3)
+ }
+ let points=provinces.map((p,i)=>({x:round(p.x*4.8),y:round(p.y*2.78),i}))
+ let palettes=[['#557d41','#91ba4b','#bbd66a'],['#80acc5','#bbe3e9','#eefaff'],['#713c48','#aa5140','#ee8956'],['#b08147','#e1b254','#fdda81'],['#296659','#47977b','#79c977'],['#534478','#8069a5','#b38ac8']]
+ for(let {x,y,i} of points){
+  let [low,mid,high]=palettes[i],a=i===5?57:55,b=i===0||i===5?61:54
+  let shore=['#236f86','#318999','#76c5c6','#ffe5ab','#9c643f',low,mid]
+  for(let k=0;k<shore.length;k++)for(let j=-b-8;j<=b+8;j++){
+   let t=j/(b+8-k*2)
+   if(Math.abs(t)>1)continue
+   let w=(a-k*2)*Math.sqrt(1-t*t)
+   let dx=sin(j*.14+i)*5+sin(j*.41+i)*2+sin(j*.87)
+   box(shore[k],x-w+dx,y+j,2*w+5*sin(j*.26+i))
+  }
+  for(let j=0;j<90;j++){
+   let l=rand()*6.28,d=Math.sqrt(rand())
+   let X=x+Math.cos(l)*d*34,Y=y+sin(l)*d*36
+   box(j%4?high:low,X,Y,R(5)+1,1)
+  }
+  for(let j=0;j<9;j++){
+   let X=x+R(57)-28,Y=y-17+R(11),h=7+R(17)
+   for(let q=0;q<h;q++){
+    let w=round((h-q)*.65)
+    box(low,X-w,Y-q,w*2+1);box(q>h*.64?i===2?'#ffaf3e':'#f1e0cf':high,X-w,Y-q,w)
+   }
+  }
+  for(let j=0;j<26;j++){
+   let t=rand()*6.28,X=x+Math.cos(t)*(27+R(11)),Y=y+sin(t)*(21+R(16))
+   if(i===2||i===3){rock(X,Y,2+R(4),i===3&&j%4===0);continue}
+   box('#45394a',X,Y-3,1,6)
+   for(let k=0;k<8;k++){let v=k>>1;box(i===5?'#33274c':'#19444c',X-v,Y-8+k,2*v+1);box(i===1?'#ffffff':high,X-v,Y-8+k,v)}
+  }
+ }
+ for(let [a,b] of connected){
+  let u=points[a],v=points[b],n=17
+  for(let i=1;i<n;i++){
+   let x=u.x+(v.x-u.x)*i/n,y=u.y+(v.y-u.y)*i/n+sin(i*Math.PI/n)*6
+   oval('#352a37',x,y,2.5,2.5);oval(r.held.includes(a)?'#ffe193':'#a9a8ad',x,y,1.5,1.5)
+  }
+ }
+ for(let {x,y,i} of points){
+  const done=r.held.includes(i),open=routeOpen(i,r.held),ink=done?teams[r.team]:open?['#773c26','#c46d28','#fdbd31','#fff694']:['#332f49','#555272','#89819b','#bfbad2']
+  oval('#21153488',x,y,20,5)
+  for(let dx of [-11,11,0]){
+   let bottom=y-1,top=y-(dx===0?22:14)
+   masonry(x+dx-5,top,10,bottom-top);roof(x+dx,top,7,9,ink)
+   box('#2c213b',x+dx-1,top+3,3,5)
+  }
+  box('#382134',x-3,y-9,6,8);box('#35223e',x,y-42,1,13);box(ink[2],x+1,y-41,12,6);box(ink[3],x+1,y-41,12,2)
+  if(done)cross(x+6,y-38,'#fffada',2)
+ }
+ // Sailing galleons
+ for(let [x,y] of [[74,39],[398,244],[232,136]]){
+  box('#8ad0d4',x-7,y+4,16,1)
+  box('#6e3730',x-5,y,13,2);box('#cd8654',x-4,y+2,10,2);box('#8b493d',x,y-11,1,11)
+  for(let i=1;i<=8;i++)box('#ffe6b4',x+1,y-10+i,round(i*.7))
+ }
+ // Compass rose in bottom-left corner
+ let cx=38,cy=242
+ oval('#102b3d',cx,cy,15,15);oval('#d5a45c',cx,cy,13,13);oval('#15394f',cx,cy,11,11)
+ cross(cx,cy,'#ffe396',10)
+ line('#ffcf68',cx-6,cy-6,cx+6,cy+6,1);line('#ffcf68',cx+6,cy-6,cx-6,cy+6,1)
+ box('#ff5947',cx-1,cy-11,3,4)
+ ctx=old
+}
+function terrainDetails(z){
+ if(z===1){
+  for(let s of [-1,1])for(let x=188;x<=1092;x++){
+   let y=384+(x-640)*.47*s
+   box('#62bfe4',x,y-36,1,72);box('#96e1f4',x,y-30,1,60)
+   if(R(4)===1)box('#edffff',x,y+R(56)-28,4+R(8))
+  }
+ }
+ if(z===2){
+  for(let i=0;i<16;i++){
+   let a=i*6.28/16,d=76
+   for(let k=0;k<18;k++){let x=640+Math.cos(a)*d,y=384+sin(a)*d;d+=4+R(7)
+    line('#47283c',x,y,640+Math.cos(a)*d,384+sin(a)*d,6)
+    line('#ffa13d',x+1,y+1,641+Math.cos(a)*d,385+sin(a)*d,3)
+    a+=(rand()-.5)*.09}
+  }
+ }
+ if(z===3){
+  for(let x=0;x<1280;x+=2)for(let y of [328,440]){
+   box('#b8854e',x,y,2,5);box('#ffc963',x,y+1,2,2)
+  }
+  for(let x of [580,700])for(let y=84;y<666;y+=4)if(Math.abs(y-384)>56)box('#af7849',x,y,5,3)
+  for(let i=0;i<36;i++){let x=220+R(840),y=120+R(490);if(!onRoad({x,y})){oval('#b57b4b',x,y,14,5);oval('#ffda7c',x,y-3,14,5)}}
+ }
+ if(z===4)for(let c of poolSites){
+  for(let [i,color] of ['#20445a','#3e817e','#b2ffd4','#36cfbb','#248fa6','#266d8a'].entries())oval(color,c.x,c.y,68-i*5,64-i*5)
+  for(let i=0;i<16;i++){let a=R(64)*.1;rock(c.x+64*Math.cos(a),c.y+60*sin(a),4+R(5))}
+ }
+ if(z===5){
+  for(let i=0;i<10;i++){
+   let a=i*Math.PI/5,x=640+Math.cos(a)*155,y=384+sin(a)*155
+   oval('#543871',x,y,15,8);masonry(x-7,y-20,14,22)
+   for(let j=-14;j<=14;j++){let w=7-Math.floor(Math.abs(j)*.5);box('#71429b',x-w,y-34+j,2*w+1);box('#fab6ff',x-w,y-34+j,w)}
+  }
+ }
+}
+function weather(g,t){
+ let z=g.zone;if(z<0)return
+ if(z===0||z===1||z===3||z===5)for(let i=0;i<140;i++){
+  let x=(((i*173+t*(z===3?95:9)+sin(i+t)*11)%LAND_W)+LAND_W)%LAND_W-PAD_X
+  let y=(((i*83+t*(z===5?-9:z===1?24:6))%LAND_H)+LAND_H)%LAND_H-PAD_Y
+  box(z===1?'#fff':z===5?'#ffe4ff':z===0?'#ffff95':'#fff1c3',x,y,z===3?8:2,2)
+ }
+ if(z===2){
+  let q=g.tt%300
+  if(q>240||q<10&&g.tt>0){
+   if(q<10)oval('#ffbf6488',640,384,115,115)
+   for(let i=0;i<110;i++)box(i%2?'#ffcf53':'#ff551f',639+Math.cos(i*.05712)*115,383+sin(i*.05712)*115,4,4)
+  }
+ }
+ if(z===4)for(let c of poolSites){
+  for(let i=0;i<22;i++)box('#6fefbe',c.x+sin(t+i*29)*34,c.y+Math.cos(i*13)*36,5,2)
+  cross(c.x,c.y,'#e1fff0',9);box('#e1fff0',c.x-3,c.y-8,7,17);box('#e1fff0',c.x-8,c.y-3,17,7)
+ }
+}
+
+const vista=document.querySelector('#vista'),sky=document.createElement('canvas')
+let vw=640,vh=360,scaleArt=1
+function scene(){
+ let prior=ctx
+ vw=Math.max(300,Math.min(960,Math.round(360*innerWidth/innerHeight)))
+ vista.width=sky.width=vw;vista.height=sky.height=vh
+ ctx=sky.getContext('2d');seed=7751
+ const w=vw,h=vh,m=w/2
+ function gradient(y,Y,c,d){
+  let a=c.match(/../g).map(x=>parseInt(x,16)),b=d.match(/../g).map(x=>parseInt(x,16))
+  for(let i=y;i<Y;i++)box('#'+a.map((v,k)=>round(v+(b[k]-v)*(i-y)/(Y-y)).toString(16).padStart(2,'0')).join(''),0,i,w)
+ }
+ gradient(0,92,'131433','54457e');gradient(92,161,'54457e','db718a');gradient(161,208,'db718a','ffc884')
+ for(let i=0;i<360;i++){
+  let x=R(w),y=R(124)
+  box(['#ffa89d','#bdbce5','#796ea8'][R(3)],x,y)
+  if(i%15===0)cross(x,y,'#ffe8be',1)
+ }
+ let sx=round(w*.76),sy=135
+ glow(sx,sy,78,'#ffb98688')
+ oval('#ffbc82',sx,sy,28,28);oval('#ffe8a6',sx,sy-1,27,27);oval('#fff8d4',sx-3,sy-4,19,19)
+ for(let i=0;i<6;i++)box('#fba379',sx-25,sy+6+i*4,51,1)
+ for(let i=0;i<64;i++){
+  let x=R(w),y=84+R(101),r=15+R(42),shade=y<128?'#76568b':'#c36a85'
+  if(x>sx-30&&x<sx+30&&Math.abs(y-sy)<21)continue
+  for(let j=0;j<7;j++){
+   let a=x+R(r)-r*.5,b=y-R(6),v=4+R(22)
+   oval(y<128?'#9b668c':'#f98f87',a,b+1,v,2);oval(shade,a,b,v,2)
+  }
+  box('#ffb38b',x-r,y+6,r,1)
+ }
+ function ridge(y,A,base,shade,rim,freq){
+  let jitter=0,prev=y
+  for(let i=0;i<w;i++){
+   jitter=clamp(jitter+rand()*2.2-1.1,-3,3)
+   let b=round(y+A*(.45*sin(i*freq+1.3)+.28*sin(i*.09)+.15*sin(i*.17))+jitter-21*Math.abs(i-m)/m)
+   box(base,i,b,1,234-b)
+   if(b>prev){box(shade,i,b,1,5+R(12));box(rim,i,b,1,1+R(3))}
+   prev=b
+  }
+ }
+ ridge(185,32,'#995580','#c6708d','#ffae96',.04)
+ ridge(201,29,'#654576','#92537d','#da7c90',.028)
+ ridge(221,23,'#423563','#564272','#79507b',.046)
+ gradient(231,360,'885387','202544')
+ for(let i=0;i<1650;i++){
+  let x=R(w),y=232+R(128)
+  box(Math.abs(x-sx)<9+R(62)?'#ffb67e':'#b876a144',x,y,1+R(16))
+ }
+ function fir(x,y,h,c,light){
+  box(c,x-1,y-h,2,h)
+  for(let j=0;j<h*.86;j++){
+   let width=round((.13+.095*((j% (h/4))/(h/4)))*j)+R(2)
+   box(c,x-width,y-h+j,width*2+1)
+   if(light&&R(4)===1)box(light,x+(x<m?width:-width),y-h+j,1+R(2))
+  }
+ }
+ for(let i=0;i<w;i+=3){
+  let y=235+round(4*sin(i/15)+6*sin(i*.04))
+  fir(i,y,6+R(18),'#342955','#704077')
+  box('#352b58',i,y-3,4,8)
+ }
+ function tower(x,y,b,h,spire=true){
+  box('#1b1b38',x-b-1,y-h,b*2+3,h)
+  for(let j=0;j<h;j+=4){
+   for(let i=-b;i<b;i+=6)box(i>0?'#423459':'#2e284e',x+i,y-h+j,Math.min(5,b-i),3)
+   box('#a2587d',x+b,y-h+j,1,4)
+  }
+  for(let j=8;j<h-4;j+=18)for(let k=-1;k<=1;k+=2){
+   let a=x+k*round(b/2)
+   box('#1e1b36',a-2,y-h+j-1,5,9);box('#ed8950',a-1,y-h+j,3,6);box('#fff1a7',a,y-h+j+1,1,4)
+   glow(a,y-h+j+3,9,'#ff8b3355')
+  }
+  box('#191732',x-b-3,y-h-2,b*2+7,5);box('#8e5680',x-b-3,y-h-3,b*2+7)
+  if(spire){
+   for(let j=0;j<b*2.7;j++){
+    let d=round((b+3)*(1-j/(b*2.7))**1.25)
+    box('#181534',x-d-1,y-h-3-j,d*2+3);box(j%5?'#332b59':'#523972',x-d,y-h-3-j,d*1.6);box('#c1687d',x+d,y-h-3-j,1)
+   }
+   box('#ffd287',x-1,y-h-5-round(b*2.7),3,4)
+  }else for(let j=-b;j<b;j+=6)box('#252043',x+j,y-h-7,4,5)
+ }
+ for(let side of [0,1]){
+  let s=side?-1:1,edge=side?w:0,cx=edge+s*round(w*.13),base=side?219:211
+  let factor=Math.min(1,w/550)
+  local(cx,base,s,factor)
+  tower(-29,0,9,47);tower(23,0,8,42);tower(-7,0,12,66);tower(7,0,9,54);tower(0,0,28,26,false)
+  tower(-32,0,7,33,false);tower(32,0,7,35)
+  oval('#14132b',0,-6,6,9)
+  box('#221937',-8,-117,2,20)
+  for(let i=0;i<23;i++){
+   box(side?'#811e47':'#254a96',i-6,-117+sin(i/4)*2,1,11-round(i/5))
+   box(side?'#f0575b':'#40beff',i-6,-117+sin(i/4)*2,1,6-round(i/5))
+  }
+  back()
+  for(let i=0;i<w*.37;i++){
+   let x=edge+s*i,offset=(i-w*.13)/w
+   let y=round(base-4+Math.max(0,Math.abs(offset)-.055)*470+sin(i*.15)*3+R(3))
+   box('#191832',x,y,1,360-y)
+   box('#37274b',x,y,1,4+R(5));box('#895175',x,y,1,1+R(2))
+   if(i%4===0)box('#29203f',x,y+8,R(5),6+R(28))
+   if(Math.abs(x-cx)>41*factor&&i%5===0)fir(x,y+3,15+R(29),'#201d40','#654370')
+  }
+  for(let i=0;i<w*.45;i+=4){
+   let y=round(274+i*181/w+sin(i*.047)*10)
+   box('#12172f',edge+i*s-2,y,6,370-y)
+   fir(edge+s*i,y+9,23+R(62),'#171b34','#44335a')
+  }
+  for(let i=0;i<w*.58;i+=5){
+   let x=edge+s*i,y=337+round(23*i/w)
+   box('#0e1126',x-2,y,7,50)
+   fir(x,y+18,18+round((.6-i/w)*R(162)),'#0e1126','#292541')
+  }
+ }
+ ctx=prior
+}
+function landscape(t){
+ let prior=ctx;ctx=vista.getContext('2d');ctx.drawImage(sky,0,0)
+ // Drifting high twilight cloud wisps
+ for(let i=0;i<7;i++){
+  let cx=((i*190+t*(4+i%3))%(vw+120))-60,cy=76+i*14
+  oval('#ffb8941c',cx,cy,28+i*4,3)
+ }
+ // Twinkling stars
+ for(let i=0;i<60;i++){
+  let x=(i*167+sin(t*.4+i)*7+vw)%vw,y=(i*107)%115
+  if(sin(t*1.4+i*25)>.62)cross(x,y,'#fff5d5',i%3?0:1)
+ }
+ // Distant silhouetted birds gliding near the sunset
+ for(let i=0;i<5;i++){
+  let bx=((vw*.55+i*34+t*(12+i))%(vw+80))-40,by=118+i*9+round(sin(t*2+i)*3)
+  let flap=round(sin(t*7+i*1.7)*2)
+  box('#3c2647',bx,by,2,1);box('#3c2647',bx-2,by-flap,2,1);box('#3c2647',bx+2,by-flap,2,1)
+ }
+ // Shimmering lake ripples under the sun
+ let sx=round(vw*.76)
+ for(let i=0;i<18;i++){
+  let ry=238+i*6,rw=16+round(sin(t*2.4+i)*8)+i*2
+  box('#ffd48c44',sx-rw/2+round(sin(t*1.7+i)*5),ry,rw,1)
+ }
+ // Warm fireflies in foreground forest
+ for(let i=0;i<58;i++){
+  let x=(i*121+sin(t*.39+i)*13+vw)%vw,y=272+sin(t*.42+i)*13+i%8*10
+  if(sin(i*12+t)>-.1){glow(x,y,6,'#ffad4177');box('#ffd781',x,y,1+(i%2))}
+ }
+ ctx=prior
+}
+
+// Saves use a deterministic game seed and the player's orders at their simulation ticks.
+// Nothing supplied by an imported file is used as HTML or executable code.
+const vaultKey='rival-realms.campaign.7',fixedStep=1/15
+const newProfile=()=>({version:7,realm:null,levels:[0,0,0],played:0,wins:0,claimed:[],slots:[null,null,null,null],music:24,sfx:50,muted:false,team:0,skirmishBiome:-1,skirmishDiff:0})
+let profile=newProfile(),persistent=true,session=null,autoTick=0
+function seeded(value){
+ return ()=>{value=(Math.imul(value,1664525)+1013904223)>>>0;return value/4294967296}
+}
+function valid(value,max){return Number.isInteger(value)&&value>=0&&value<=max}
+const levelsOK=l=>Array.isArray(l)&&l.length===3&&l.every(x=>valid(x,3))
+const cmdOK=c=>valid(c,3)||(c>=10&&c<=13)||(c>=20&&c<=23)||(c>=30&&c<=32)
+function checkSkirmish(o){
+ if(!o)return null
+ if(typeof o!=='object'||!Number.isInteger(o.zone)||o.zone<-1||o.zone>5||!valid(o.diff,2))throw Error('Invalid skirmish')
+ return {zone:o.zone,diff:o.diff}
+}
+function checkSlot(s){
+ if(s===null)return null
+ if(!s||!valid(s.seed,4294967295)||!valid(s.team,3)||!levelsOK(s.levels)||!valid(s.ticks,54000)||!valid(s.date,8640000000000000)||!Array.isArray(s.commands)||s.commands.length>25000)throw Error('Invalid save')
+ let prev=0
+ let commands=s.commands.map(p=>{
+  if(!Array.isArray(p)||p.length!==2||!valid(p[0],s.ticks)||p[0]<prev||!cmdOK(p[1]))throw Error('Invalid order')
+  prev=p[0];return p.slice()
+ })
+ return {rules:s.rules===9?9:8,seed:s.seed,team:s.team,levels:s.levels.slice(),date:s.date,ticks:s.ticks,commands,quest:s.quest?checkQuest(s.quest,s.team):null,skirmish:checkSkirmish(s.skirmish)}
+}
+function cost(l){return l.reduce((sum,n)=>sum+n*(n+1)/2,0)}
+function crowns(p=profile){return 2+p.played+p.wins-cost(p.levels)}
+function cleanProfile(p){
+ if(p?.version!==7||!levelsOK(p.levels)||!valid(p.played,100000)||!valid(p.wins,p.played)||!valid(p.team,3)||crowns(p)<0||
+  !Array.isArray(p.claimed)||p.claimed.length!==p.played||!p.claimed.every(x=>valid(x,4294967295))||!Array.isArray(p.slots)||p.slots.length!==4||
+  !valid(p.music,100)||!valid(p.sfx,100)||typeof p.muted!=='boolean')throw Error('Invalid archive')
+ let {levels,played,wins,claimed,music,sfx,muted,team}=p
+ let skirmishBiome=Number.isInteger(p.skirmishBiome)&&p.skirmishBiome>=-1&&p.skirmishBiome<=5?p.skirmishBiome:-1
+ let skirmishDiff=valid(p.skirmishDiff,2)?p.skirmishDiff:0
+ return {version:7,realm:checkRealm(p.realm),levels,played,wins,claimed,slots:p.slots.map(checkSlot),music,sfx,muted,team,skirmishBiome,skirmishDiff}
+}
+function storeGame(){
+ try{localStorage.setItem(vaultKey,JSON.stringify(profile));persistent=true}
+ catch{persistent=false}
+ return persistent
+}
+try{
+ let raw=localStorage.getItem(vaultKey)
+ if(raw)profile=cleanProfile(JSON.parse(raw))
+ else storeGame()
+}catch{persistent=false}
+function startSession(team,quest=null,skirmish=null){
+ let seed=Math.floor(Math.random()*4294967296)
+ while(profile.claimed.includes(seed))seed=(seed+1)>>>0
+ profile.team=team
+ session={rules:9,seed,team,quest,skirmish:quest?null:skirmish,levels:profile.levels.slice(),commands:[]}
+ return new War(team,seeded(seed),session.levels,quest,session.skirmish)
+}
+function takeSave(index=0){
+ if(!session||game.state!=='play')return false
+ let slot={...session,commands:session.commands.slice(),ticks:game.tt,date:Date.now()}
+ if(!index&&session.quest){
+  if(activeQuest(session.quest,profile.realm))profile.realm.active=slot
+  else return false
+ }else profile.slots[index]=slot
+ if(index===0)autoTick=game.tt
+ return storeGame()
+}
+function replay(s){
+ let g=new War(s.team,seeded(s.seed),s.levels,s.quest,s.skirmish,s.rules!==9),i=0
+ for(let tick=0;tick<=s.ticks;tick++){
+  if(g.state!=='play')throw Error('Battle already over')
+  while(s.commands[i]?.[0]===tick){
+   if(!g.order(s.commands[i][1]))throw Error('Order mismatch')
+   i++
+  }
+  if(tick<s.ticks)g.step(fixedStep)
+ }
+ return g
+}
+function reward(){
+ if(!session)return 0
+ let amount=0
+ if(!profile.claimed.includes(session.seed)){
+  profile.claimed.push(session.seed);profile.played++;amount=1
+  if(game.player===game.winner){profile.wins++;amount++}
+ }
+ if(session.quest)settle(game,amount>0)
+ if(profile.slots[0]?.seed===session.seed)profile.slots[0]=null
+ session=null;storeGame();return amount
+}
+function downloadProfile(){
+ if(game.state==='play')takeSave()
+ const url=URL.createObjectURL(new Blob([JSON.stringify(profile)],{type:'application/json'}))
+ let a=document.createElement('a');a.href=url;a.download='Rival-Realms-Backup.json';document.body.append(a);a.click();a.remove()
+ setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+
+// Adaptive medieval-fantasy procedural soundtrack & layered spatial SFX synthesized locally via Web Audio.
+let ac=null,masterBus,musicBus,musicTone,fxBus,echoIn,noiseBuffer,beat=0,nextNote=0,unavailable=false
+const recent={}
+const midiHz=n=>440*2**((n-69)/12)
+const jitter=a=>1+(Math.random()*2-1)*a
+
+function levels(){
+ if(!ac)return
+ let now=ac.currentTime
+ for(let [bus,v] of [[musicBus,profile.music],[fxBus,profile.sfx]]){
+  bus.gain.cancelScheduledValues(now)
+  bus.gain.setTargetAtTime(profile.muted||document.hidden?0:(v/100)**1.45,now,.025)
+ }
+}
+function unlock(){
+ if(unavailable)return
+ try{
+  if(!ac){
+   let A=window.AudioContext||window.webkitAudioContext
+   if(!A){unavailable=true;return}
+   ac=new A()
+   masterBus=ac.createGain();masterBus.gain.value=0.92
+   if(ac.createDynamicsCompressor){
+    let comp=ac.createDynamicsCompressor()
+    if(comp.threshold)comp.threshold.value=-14
+    if(comp.knee)comp.knee.value=18
+    if(comp.ratio)comp.ratio.value=4
+    if(comp.attack)comp.attack.value=0.008
+    if(comp.release)comp.release.value=0.18
+    masterBus.connect(comp);comp.connect(ac.destination)
+   }else{
+    masterBus.connect(ac.destination)
+   }
+   musicBus=ac.createGain();fxBus=ac.createGain()
+   musicBus.gain.value=fxBus.gain.value=0
+   // Warm master filter for music so synths sit smoothly behind combat SFX
+   musicTone=ac.createBiquadFilter()
+   musicTone.type='lowpass'
+   musicTone.frequency.value=3400
+   musicTone.Q.value=0.6
+   musicBus.connect(musicTone);musicTone.connect(masterBus)
+   fxBus.connect(masterBus)
+   // Gentle stereo-feeling hall echo send for music & fanfares (when DelayNode is supported)
+   if(ac.createDelay){
+    echoIn=ac.createGain();echoIn.gain.value=0.22
+    let d1=ac.createDelay(1.0);if(d1.delayTime)d1.delayTime.value=0.27
+    let fb=ac.createGain();fb.gain.value=0.26
+    let lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1900;lp.Q.value=0.5
+    echoIn.connect(d1);d1.connect(lp);lp.connect(fb);fb.connect(d1);lp.connect(musicTone)
+   }
+   // Pink-ish noise buffer for richer drums, wind, thunder, and bow whooshes
+   noiseBuffer=ac.createBuffer(1,Math.floor(ac.sampleRate*1.2),ac.sampleRate)
+   let wave=noiseBuffer.getChannelData(0),b0=0,b1=0,b2=0
+   for(let i=0;i<wave.length;i++){
+    let w=Math.random()*2-1
+    b0=0.997*b0+w*0.030;b1=0.985*b1+w*0.032;b2=0.950*b2+w*0.048
+    wave[i]=Math.max(-1,Math.min(1,(b0+b1+b2+w*0.22)*1.6))
+   }
+   levels()
+  }
+  if(ac.state==='suspended')ac.resume().catch(()=>{})
+ }catch{unavailable=true;ac=null}
+}
+function fxDest(pan=0){
+ if(pan&&ac.createStereoPanner){
+  let p=ac.createStereoPanner()
+  if(p.pan)p.pan.value=Math.max(-0.75,Math.min(0.75,pan))
+  p.connect(fxBus)
+  return p
+ }
+ return fxBus
+}
+function tone(hz,len=.15,vol=.16,delay=0,shape='triangle',end=hz,music=false,cutoff=0,pan=0){
+ if(!ac||profile.muted||document.hidden||!(music?profile.music:profile.sfx))return
+ let t=ac.currentTime+delay,s=ac.createOscillator(),v=ac.createGain()
+ let aHz=Math.max(24,hz),bHz=Math.max(24,end)
+ s.type=shape
+ s.frequency.setValueAtTime(aHz,t)
+ if(bHz!==aHz)s.frequency.exponentialRampToValueAtTime(bHz,t+len)
+ let atk=music?Math.min(.04,len*.18):.006
+ v.gain.setValueAtTime(.00001,t)
+ v.gain.linearRampToValueAtTime(vol,t+atk)
+ v.gain.exponentialRampToValueAtTime(.00001,t+len)
+ let out=music?musicBus:fxDest(pan)
+ if(cutoff>0){
+  let f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=cutoff;f.Q.value=0.9
+  s.connect(f);f.connect(v)
+ }else s.connect(v)
+ v.connect(out)
+ if(music&&echoIn&&vol>=.05)v.connect(echoIn)
+ s.start(t);s.stop(t+len+.02)
+}
+function rustle(freq,len,volume,delay=0,q=1.5,type='bandpass',pan=0){
+ if(!ac||profile.muted||!profile.sfx||document.hidden)return
+ let s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain(),t=ac.currentTime+delay
+ s.buffer=noiseBuffer;f.type=type;f.frequency.value=freq;f.Q.value=q
+ v.gain.setValueAtTime(.00001,t);v.gain.linearRampToValueAtTime(volume,t+.007);v.gain.exponentialRampToValueAtTime(.00001,t+len)
+ s.connect(f);f.connect(v);v.connect(fxDest(pan));s.start(t);s.stop(t+len+.02)
+}
+function musicNoise(freq,len,vol,delay=0,q=1.8,type='bandpass'){
+ if(!ac||profile.muted||!profile.music||document.hidden)return
+ let s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain(),t=ac.currentTime+delay
+ s.buffer=noiseBuffer;f.type=type;f.frequency.value=freq;f.Q.value=q
+ v.gain.setValueAtTime(.00001,t);v.gain.linearRampToValueAtTime(vol,t+.005);v.gain.exponentialRampToValueAtTime(.00001,t+len)
+ s.connect(f);f.connect(v);v.connect(musicBus);s.start(t);s.stop(t+len+.02)
+}
+// Lush orchestral voices for music
+function padVoice(hz,len,vol,delay){
+ if(!ac||profile.muted||!profile.music||document.hidden)return
+ let t=ac.currentTime+delay
+ for(let det of [.9965,1.0035]){
+  let s=ac.createOscillator(),f=ac.createBiquadFilter(),v=ac.createGain()
+  s.type='sawtooth';s.frequency.setValueAtTime(hz*det,t)
+  f.type='lowpass';f.frequency.value=780;f.Q.value=0.7
+  v.gain.setValueAtTime(.00001,t)
+  v.gain.linearRampToValueAtTime(vol*.55,t+Math.min(.32,len*.35))
+  v.gain.exponentialRampToValueAtTime(.00001,t+len)
+  s.connect(f);f.connect(v);v.connect(musicBus)
+  if(echoIn)v.connect(echoIn)
+  s.start(t);s.stop(t+len+.03)
+ }
+}
+function lutePluck(hz,len,vol,delay){
+ tone(hz,len,vol,delay,'triangle',hz,true,2200)
+ tone(hz*2,len*.38,vol*.26,delay,'sine',hz*2,true)
+}
+function fluteNote(hz,len,vol,delay){
+ tone(hz,len,vol,delay,'sine',hz*1.002,true)
+ tone(hz*2,len*.7,vol*.15,delay,'triangle',hz*2,true,1800)
+ musicNoise(hz*2.4,.045,vol*.18,delay,4.5,'bandpass')
+}
+function hornNote(hz,len,vol,delay){
+ if(!ac||profile.muted||!profile.music||document.hidden)return
+ let t=ac.currentTime+delay,s=ac.createOscillator(),f=ac.createBiquadFilter(),v=ac.createGain()
+ s.type='sawtooth';s.frequency.setValueAtTime(hz*.997,t);s.frequency.linearRampToValueAtTime(hz,t+.06)
+ f.type='lowpass';f.frequency.value=1080;f.Q.value=1.1
+ v.gain.setValueAtTime(.00001,t)
+ v.gain.linearRampToValueAtTime(vol,t+.07)
+ v.gain.exponentialRampToValueAtTime(.00001,t+len)
+ s.connect(f);f.connect(v);v.connect(musicBus)
+ if(echoIn)v.connect(echoIn)
+ s.start(t);s.stop(t+len+.03)
+}
+function drum(kind,delay,vol,pitch=72){
+ if(kind==='taiko'){
+  tone(112,.34,vol,delay,'sine',40,true)
+  tone(168,.12,vol*.42,delay,'triangle',62,true,420)
+  musicNoise(210,.14,vol*.55,delay,1.2,'lowpass')
+ }else if(kind==='timpani'){
+  tone(pitch*1.12,.42,vol,delay,'sine',pitch,true)
+  tone(pitch*2,.16,vol*.24,delay,'triangle',pitch*1.98,true,500)
+ }else if(kind==='snare'){
+  tone(195,.09,vol*.42,delay,'triangle',118,true)
+  musicNoise(1850,.11,vol*.62,delay,1.3,'bandpass')
+ }else if(kind==='hat'){
+  musicNoise(5600,.045,vol*.36,delay,2.2,'highpass')
+ }
+}
+function chime(notes,space=.1,v=.2,pan=0){
+ notes.forEach((f,i)=>{
+  tone(f,.65,v,i*space,'triangle',f,false,3200,pan)
+  tone(f*2,.30,v*.20,i*space,'sine',f*2,false,0,pan)
+ })
+}
+function brassBurst(notes,space=.08,v=.18,pan=0){
+ notes.forEach((f,i)=>{
+  tone(f,.46,v,i*space,'sawtooth',f,false,1250,pan)
+  tone(f*.5,.50,v*.55,i*space,'triangle',f*.5,false,600,pan)
+ })
+}
+function cue(type,interval=0,pan=0){
+ if(!ac||profile.muted||ac.currentTime-(recent[type]??-10)<interval)return
+ recent[type]=ac.currentTime
+ let j=jitter(.05)
+ switch(type){
+  case 'click':
+   tone(520*j,.055,.11,0,'triangle',690*j,false,2400)
+   rustle(2800,.028,.08,0,2.5,'bandpass')
+   break
+  case 'order':
+   rustle(1900,.06,.16,0,1.6,'bandpass')
+   rustle(2100,.08,.20,.055,1.6,'bandpass')
+   tone(392,.14,.12,.04,'sawtooth',440,false,1200)
+   break
+  case 'start':
+   brassBurst([293.66,349.23,440,587.33],.11,.17)
+   tone(110,.36,.26,0,'sine',44,false)
+   tone(110,.40,.22,.22,'sine',42,false)
+   break
+  case 'research':
+   chime([587.33,739.99,880,1174.66],.085,.17)
+   break
+  case 'levelup':
+   brassBurst([523.25,659.25,783.99,1046.5],.075,.16,pan)
+   chime([1046.5,1318.5],.09,.12,pan)
+   break
+  case 'nova':
+   chime([587.33,739.99,880,1174.66],.045,.19,pan)
+   tone(293.66,.55,.18,0,'triangle',587.33,false,2200,pan)
+   rustle(1400,.42,.26,0,1.2,'bandpass',pan)
+   break
+  case 'cleave':
+   rustle(680,.26,.42,0,1.1,'bandpass',pan)
+   rustle(920,.24,.36,.12,1.2,'bandpass',pan)
+   tone(165,.34,.24,0,'sawtooth',72,false,650,pan)
+   tone(115,.28,.24,.10,'sine',48,false,0,pan)
+   break
+  case 'volley':
+   chime([783.99,987.77,1174.66,1567.98],.042,.15,pan)
+   rustle(2600,.22,.22,0,1.8,'bandpass',pan)
+   rustle(3200,.18,.18,.09,2.0,'bandpass',pan)
+   break
+  case 'soulstorm':
+   tone(311.13,.56,.18,0,'sawtooth',233.08,false,900,pan)
+   tone(440,.52,.13,.04,'triangle',293.66,false,1400,pan)
+   rustle(480,.50,.36,0,2.2,'bandpass',pan)
+   tone(98,.50,.22,0,'sine',44,false,0,pan)
+   break
+  case 'coin':
+   tone(1396.9*j,.11,.065,0,'sine',1396.9*j,false,0,pan)
+   tone(2093*j,.18,.055,.048,'triangle',2093*j,false,4200,pan)
+   break
+  case 'spark':
+   rustle(2600*j,.06,.16,0,2.2,'bandpass',pan)
+   tone(1680*j,.055,.048,0,'triangle',1240*j,false,0,pan)
+   tone(2380*j,.042,.032,0,'sine',1920*j,false,0,pan)
+   tone(138*j,.08,.12,0,'sine',58,false,0,pan)
+   break
+  case 'bolt':case 'arrow':
+   tone((type==='arrow'?360:290)*j,.08,.055,0,'triangle',145*j,false,1100,pan)
+   rustle((type==='arrow'?2800:2200)*j,.13,.13,0,2.1,'bandpass',pan)
+   break
+  case 'axe':
+   tone(210*j,.11,.08,0,'sawtooth',110*j,false,700,pan)
+   rustle(1200*j,.12,.14,0,1.4,'bandpass',pan)
+   break
+  case 'orb':
+   tone(520*j,.13,.07,0,'sine',310*j,false,1600,pan)
+   rustle(1800*j,.10,.10,0,2.6,'bandpass',pan)
+   break
+  case 'tower':
+   tone(104*j,.28,.24,0,'sine',38,false,0,pan)
+   tone(190*j,.16,.13,0,'sawtooth',72,false,620,pan)
+   rustle(540,.22,.30,0,1.2,'bandpass',pan)
+   break
+  case 'watchbolt':
+   tone(245*j,.13,.13,0,'triangle',96*j,false,1100,pan)
+   rustle(1650*j,.10,.15,0,2.0,'bandpass',pan)
+   break
+  case 'build':
+   tone(160,.09,.20,0,'sine',64,false,0,pan)
+   rustle(760,.08,.22,0,1.4,'bandpass',pan)
+   tone(180,.09,.18,.11,'sine',72,false,0,pan)
+   chime([392,493.88,587.33],.065,.15,pan)
+   break
+  case 'dust':
+   tone(96*j,.15,.11,0,'sine',40,false,0,pan)
+   rustle(340,.16,.13,0,1.0,'lowpass',pan)
+   break
+  case 'storm':
+   rustle(380,.55,.50,0,0.8,'lowpass',pan)
+   rustle(1900,.24,.32,0,1.4,'bandpass',pan)
+   tone(95,.65,.34,0,'sine',28,false,0,pan)
+   break
+  case 'shrine':
+   tone(293.66,.85,.18,0,'sine',293.66,false,0,pan)
+   chime([440,587.33,880],.10,.15,pan)
+   break
+  case 'alarm':
+   brassBurst([293.66,220],.20,.19)
+   break
+  case 'win':
+   brassBurst([293.66,349.23,440,587.33,739.99,880],.115,.20)
+   chime([587.33,880,1174.66],.14,.18)
+   break
+  case 'loss':
+   brassBurst([329.63,293.66,261.63,220,146.83],.22,.18)
+   break
+  case 'save':
+   chime([523.25,659.25,783.99],.075,.14)
+   break
+ }
+}
+function sfxForFrame(){
+ if(!ac||profile.muted||!profile.sfx)return
+ for(let e of game.fx){
+  if(e.left!==e.d)continue
+  if(e.type==='coin'&&e.s!==game.player)continue
+  let pan=((e.x??640)-640)/640
+  cue(e.type,({coin:1.4,spark:.24,bolt:.52,arrow:.52,axe:.52,orb:.52,tower:.55,watchbolt:.38,build:.25,dust:.48,storm:1.8,nova:.35,cleave:.35,soulstorm:.35,volley:.35,levelup:.45})[e.type]||.5,pan)
+ }
+ let f=game.teams[game.player]
+ if(f&&f.flash>.11&&f.hp>0)cue('alarm',9)
+}
+
+// 16-bar orchestral D-minor / Dorian score with Menu, Battle, and Storm/Climax arrangements
+const progA=[
+ [50,57,62,65,69], // Dm
+ [46,53,58,62,65], // Bb
+ [48,55,60,64,67], // C
+ [45,52,57,60,64], // Am
+ [46,53,58,62,69], // Bbmaj7
+ [43,50,55,58,62], // Gm
+ [45,52,57,61,64], // A7
+ [50,57,62,65,69]  // Dm
+]
+const progB=[
+ [46,53,58,62,65], // Bb
+ [48,55,60,64,67], // C
+ [50,57,62,65,69], // Dm
+ [50,57,62,67,69], // Dsus4
+ [43,50,55,58,62], // Gm
+ [46,53,58,62,65], // Bb
+ [45,52,57,61,64], // A7
+ [45,52,57,61,67]  // A7(b9/lead)
+]
+// Expressive melody phrases (MIDI note numbers, 0 = rest)
+const melMenu=[
+ 74,0,76,77, 76,0,74,72, 74,0,69,0, 72,0,0,0,
+ 77,0,76,74, 72,0,70,69, 72,70,69,67, 69,0,0,0
+]
+const melBattleA=[
+ 74,0,74,77, 81,0,79,77, 76,0,72,74, 76,0,72,0,
+ 74,0,77,81, 82,0,81,79, 77,76,74,73, 74,0,0,0
+]
+const melBattleB=[
+ 82,0,81,79, 77,0,79,81, 86,0,84,81, 82,0,81,0,
+ 79,0,77,74, 77,0,79,81, 81,0,79,76, 73,0,76,0
+]
+function score(){
+ if(!ac||!profile.music||profile.muted||document.hidden||ac.state!=='running')return
+ let fight=game.state==='play'&&!paused&&!panel.open&&$('#lobby').hidden
+ let pf=fight?game.teams[game.player]:null
+ let intense=fight&&(game.t>=game.storm||(pf&&!pf.dead&&(pf.hp<pf.maxHp*.45||pf.alarm>=4)))
+ let span=intense?.245:fight?.29:.42
+ if(musicTone&&musicTone.frequency){
+  musicTone.frequency.value=intense?5600:fight?4400:2900
+ }
+ if(nextNote<ac.currentTime)nextNote=ac.currentTime+.018
+ while(nextNote<ac.currentTime+.14){
+  let at=nextNote-ac.currentTime
+  let k=beat%8
+  let bar=Math.floor(beat/8)%16
+  let sectionB=bar>=8
+  let chord=(sectionB?progB:progA)[bar%8]
+  let rootHz=midiHz(chord[0])
+
+  // 1. Sustained warm string/cello pad on bar downbeat
+  if(k===0){
+   padVoice(rootHz*.5,span*8.2,fight?.13:.16,at)
+   padVoice(midiHz(chord[1]),span*8.0,fight?.07:.09,at)
+   padVoice(midiHz(chord[3]),span*7.8,fight?.055:.075,at)
+  }
+
+  // 2. Medieval lute / harp rhythmic ostinato
+  let arpIdx=fight?[0,2,3,4,2,3,4,2][k]:[0,1,2,3,4,3,2,1][k]
+  let arpHz=midiHz(chord[arpIdx])
+  if(!fight){
+   if(k!==7)lutePluck(arpHz,span*2.8,.095,at)
+   if(k===2||k===5)lutePluck(midiHz(chord[4])*2,span*3.2,.038,at)
+  }else{
+   lutePluck(arpHz,span*1.9,intense?.105:.09,at)
+   if(k===0||k===3||k===6)tone(rootHz*.5,span*2.2,.16,at,'triangle',rootHz*.5,true,520)
+  }
+
+  // 3. Lead melody (Flute in menus/quiet bars, Heroic Brass Horn + Flute in battle)
+  let mStep=(bar*4+Math.floor(k/2))%32
+  if(k%2===0){
+   if(!fight){
+    let m=melMenu[mStep]
+    if(m)fluteNote(midiHz(m),span*3.6,.09,at)
+   }else{
+    let m=(sectionB?melBattleB:melBattleA)[mStep]
+    if(m){
+     let mHz=midiHz(m)
+     if(sectionB||intense)hornNote(mHz*.5,span*2.8,intense?.11:.09,at)
+     fluteNote(mHz,span*2.5,intense?.085:.075,at)
+    }
+   }
+  }
+
+  // 4. Percussion: Taiko war drums, Timpani, Marching Snare & Shaker
+  if(fight){
+   if(k===0){
+    drum('taiko',at,intense?.28:.23)
+    drum('timpani',at,intense?.16:.12,rootHz*.5)
+   }else if(k===4){
+    drum('snare',at,intense?.16:.12)
+    drum('taiko',at,intense?.17:.12)
+   }else if(k===2||k===6){
+    drum('hat',at,intense?.12:.08)
+    if(intense)drum('taiko',at,.13)
+   }else if(intense&&(k===3||k===7)){
+    drum('snare',at,.10)
+   }else if(k===7&&bar%2===1){
+    drum('snare',at,.09)
+   }
+  }else{
+   // Soft heartbeat frame-drum pulse in menus
+   if(k===0)drum('timpani',at,.065,rootHz*.5)
+  }
+
+  nextNote+=span;beat++
+ }
+}
+function mute(){
+ profile.muted=!profile.muted;unlock();levels();storeGame();soundIcon();cue('click')
+}
+function soundIcon(){
+ let state=profile.muted?'Unmute':'Mute'
+ $('#sound').title=state;$('#sound').setAttribute('aria-label',state)
+ $('#sound path').setAttribute('d','M3 9h4l5-4v14l-5-4H3z'+(!profile.muted?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 9l6 6m0-6-6 6'))
+}
+document.addEventListener('pointerdown',unlock,{passive:true})
+document.addEventListener('keydown',unlock)
+document.addEventListener('click',e=>{if(e.target.closest('button'))cue('click',.08)})
+
+const $=q=>document.querySelector(q), panel=$('#panel'),names=['Offense','Defense','Economy']
+let game=new War(-2),rate=1,paused=false,time=0,last=0,buf=0,notice=0,ending=false
+const timeStr=t=>[Math.floor(t/60),Math.floor(t%60)].map(v=>String(v).padStart(2,'0')).join(':')
+function icon(kind,s=0){
+ let cv=document.createElement('canvas'),prior=ctx;cv.width=cv.height=36;ctx=cv.getContext('2d')
+ let p=teams[s],o='#12152a',gold='#fdba38',sun='#fff69f',steel='#b1c6de',ice='#f8ffff'
+ function coin(x,y,w){
+  oval(o,x,y,w+1,w+1);oval('#ad571d',x,y,w,w);oval('#ffe54f',x,y-1,w,w-1);oval('#d58116',x,y-1,w-2,w-3);oval('#ffc629',x,y,w-3,w-3);box(sun,x-2,y-w,5);box(sun,x-1,y-3,2,6)
+ }
+ if(kind==='hero'){
+  oval(o,18,18,15,15);oval(p[0],18,18,13,13);oval(p[2],18,17,11,11)
+  if(s===0){
+   box('#e4ecfa',12,13,12,10);box('#ffffff',13,13,8,8);box(o,16,17,6,3);box('#ffca3a',11,9,14,4);box('#fff8a6',14,7,8,3)
+  }else if(s===1){
+   box('#6ea342',12,13,12,10);box('#97c956',13,13,9,8);box('#ff4f3b',14,16,8,2);box('#f5ebd0',9,8,4,7);box('#f5ebd0',23,8,4,7)
+  }else if(s===2){
+   box('#1c6b45',11,11,14,13);box('#4ae084',12,10,12,4);box('#ffd4a3',14,15,8,7);box(o,16,17,2,2);box(o,20,17,2,2)
+  }else{
+   box('#f2e8d5',12,12,12,11);box('#321347',14,15,3,3);box('#321347',20,15,3,3);box('#ffcf4a',11,9,14,3);box('#e378ff',16,7,4,3)
+  }
+ }else if(kind==='crest'||kind==='shield'){
+  for(let i=0;i<30;i++){
+   let w=i<4?5+i*3:i<16?14:round(14*Math.sqrt(1-((i-15)/15)**1.35))
+   box(o,17-w,3+i,w*2+3,2)
+  }
+  for(let i=0;i<28;i++){
+   let w=i<3?4+i*3:i<15?12:round(12*Math.sqrt(1-((i-14)/14)**1.28))
+   box(kind==='shield'?steel:gold,18-w,4+i,2*w+1)
+   box(kind==='shield'?ice:sun,18-w,4+i,w)
+   if(i>=2&&i<25){let a=w-3;box(p[0],18-a,4+i,2*a+1);box(p[1],19-a,4+i,2*a-1);box(p[2],19-a,4+i,a);box(p[3],19-a,4+i,2)}
+  }
+  if(kind==='crest'&&s===0){
+   box('#fdedbd',12,16,13,6);box('#fdedbd',16,13,5,8)
+   for(let a of [12,16,19,23])box('#fdedbd',a,13,2,4)
+   box(p[0],17,19,3,3);box('#fdedbd',16,10,5,2)
+  }else if(kind==='crest'&&s===1){
+   line(ice,11,12,16,24,3);line(ice,24,12,19,24,3);box(gold,16,16,5,5)
+  }else if(kind==='crest'&&s===2){
+   line(ice,17,13,17,26,2);line(sun,12,14,17,20,2);line(sun,22,14,17,20,2);box(sun,16,10,4,5)
+  }else if(kind==='crest'&&s===3){
+   oval(ice,18,16,6,6);box(ice,15,20,7,5);box(p[0],14,15,3,4);box(p[0],20,15,3,4);box(p[0],18,22,1,3)
+  }else{
+   box('#f6f7ed',17,12,3,12);box('#f6f7ed',13,15,11,3);cross(7,9,ice,3);cross(29,21,ice,2)
+  }
+ }else if(kind==='blade'){
+  line(o,4,27,24,7,6);line(o,9,25,24,10,5)
+  for(let j=0;j<10;j++)box(o,23,2+j,11-Math.floor(j*.25))
+  line('#774336',5,28,12,21,4);line('#ba6d37',6,28,12,22,2)
+  line('#7d9bbf',12,20,26,6,5);line(ice,12,20,26,6,3);line(steel,14,21,28,7,2)
+  for(let j=0;j<6;j++){box(ice,29-j,4+j,3+j);box(steel,31-j,4+j,1+j)}
+  line(o,6,16,18,28,5);line(gold,7,17,19,29,3);line(sun,7,17,19,29)
+  box(o,2,27,8,7);box(gold,3,28,5,5);box(sun,3,28,3,2);box(o,11,21,6,6);box('#ff673b',12,22,4,4);box('#ffdb70',12,22,2,2)
+  cross(22,9,ice,3);cross(29,17,sun,2)
+ }else if(kind==='gold'){
+  for(let [x,y,n] of [[21,24,5],[9,28,3]]){
+   for(let j=0;j<n;j++){
+    let b=y-j*4
+    oval(o,x,b+2,9,4);oval('#b56513',x,b+1,8,3);box(gold,x-5,b,3,4);box(gold,x+3,b,2,4);oval('#ffde33',x,b-1,8,2);box(sun,x-5,b-3,9)
+   }
+  }
+  coin(25,24,8);cross(12,6,sun,3);cross(30,11,ice,2)
+ }else if(kind==='heart'){
+  for(let i=0;i<2;i++){oval(o,11+i*14,13,10,10);oval('#f6555a',11+i*14,13,8,8)}
+  for(let i=0;i<17;i++){box(o,1+i,15+i,34-2*i,2);if(i<15)box(i>10?'#cc344e':'#f6555a',3+i,15+i,30-2*i)}
+  box('#ffcead',6,9,7,4)
+ }else if(kind==='bow'||kind==='pick'){
+  if(kind==='pick'){line(o,4,27,22,9,6);line('#c9843b',5,28,23,10,3);line(o,12,5,26,19,6);line(steel,13,6,27,20,4);line(ice,13,6,27,20)}
+  else{line('#ebd395',4,7,28,30);for(let i=0;i<26;i++){let x=3+round(25*sin(i/16)),y=5+round(25*(1-Math.cos(i/16)));box(o,x,y,6,6);box(gold,x+1,y+1,4,4)}
+   line('#fcdd91',6,28,29,5,2);box(ice,26,4,6,5)}
+ }else if(kind==='flag'){local(9,4,1,1.35);box('#864d26',-1,0,2,23);pennant(0,0,s);back()}
+ else if(kind==='castle'){masonry(5,14,26,17);roof(18,15,15,12,p);windowSlit(18,20)}
+ else if(kind==='watchtower'){
+  stone=s
+  if(s===1){masonry(10,16,16,16);box('#5c3220',8,13,20,4);for(let x of [10,18,26])line('#f5e7c4',x,13,x,8,2);oval('#ff7b24',18,11,4,3);box('#ffef88',17,9,2,2)}
+  else if(s===2){masonry(13,15,10,17);line('#ffd65e',12,14,9,7,2);line('#ffd65e',24,14,27,7,2);oval('#7ef5b5',18,9,4,5);box('#ffffff',17,7,2,3)}
+  else if(s===3){masonry(12,14,12,18);line('#ebe1cc',11,22,7,20,2);line('#ebe1cc',25,22,29,20,2);oval('#9c38e8',18,9,5,5);oval('#f5baff',18,9,3,3)}
+  else{masonry(11,15,14,17);masonry(9,12,18,5);roof(18,12,11,10,p);windowSlit(18,18)}
+  stone=0
+ }else if(kind==='hall'){
+  stone=s
+  if(s===1){oval(o,18,25,13,9);oval(p[0],18,25,12,8);oval(p[2],18,24,9,6);line('#f5e7c4',8,30,14,12,3);line('#f5e7c4',28,30,22,12,3);box(o,15,24,6,7);box('#ff7b24',16,26,4,4)}
+  else if(s===2){box('#eef5e4',9,20,3,11);box('#eef5e4',24,20,3,11);box('#7ef5b5',15,22,6,9);roof(18,20,15,11,p);oval('#ffd65e',18,8,3,3)}
+  else if(s===3){masonry(7,17,22,14);oval('#3d3059',18,17,11,6);line('#c5bcd6',18,11,18,5,2);oval('#b347ff',18,25,4,6);box('#efe7ce',15,18,6,3)}
+  else{masonry(6,17,24,14);box('#472b1c',6,17,2,14);box('#472b1c',28,17,2,14);roof(18,17,15,11,p);box(o,15,23,6,8);box('#ffbe4a',16,24,4,6)}
+  stone=0
+ }else if(kind==='mill'){
+  stone=s
+  if(s===1){masonry(7,17,22,14);masonry(21,8,6,10);oval('#ff6a18',14,25,5,5);box('#ffef88',12,24,4,4);box(gold,22,26,6,4)}
+  else if(s===2){oval(o,18,23,12,7);oval('#eef5e4',18,22,11,6);oval('#36cfbb',18,22,8,4);line('#dce4cf',9,21,13,9,2);line('#dce4cf',27,21,23,9,2);oval(gold,18,9,4,4)}
+  else if(s===3){masonry(7,25,22,6);line('#ebe1cc',9,25,7,11,2);line('#ebe1cc',27,25,29,11,2);oval('#8f2be2',18,16,6,6);oval('#ffea85',18,16,3,3)}
+  else{masonry(10,15,16,16);roof(18,15,11,9,p);line('#4a2d1e',8,8,28,24,3);line('#4a2d1e',28,8,8,24,3);line('#f5e5ba',10,10,26,22,2);line('#f5e5ba',26,10,10,22,2);oval(gold,18,16,3,3)}
+  stone=0
+ }
+ else{local(17,26,1,1.55);box(o,-9,-11,19,15);box(o,-5,-14,11,4);box(steel,-8,-10,17,13);box(ice,-6,-12,12,6);box(o,-6,-5,13,3);box('#4c5671',-4,-2,9,5);box(steel,-1,-6,3,10);box(gold,-1,-14,3,6);back()}
+ ctx=prior;return cv
+}
+const hud=races.map(([name,trait,color],i)=>{
+ let el=$('#f'+i);el.style.setProperty('--a',color)
+ el.innerHTML='<div class="faction">'+name+' <span class="badge"></span><span class="pts"></span><span class="hp"></span></div><div class="life"><div></div></div><div class="order"></div><div class="research"></div><div class="heroLine"></div>'
+ el.querySelector('.faction').prepend(icon('crest',i))
+ return {el,pts:el.querySelector('.pts'),badge:el.querySelector('.badge'),hp:el.querySelector('.hp'),bar:el.querySelector('.life div'),order:el.querySelector('.order'),research:el.querySelector('.research'),hero:el.querySelector('.heroLine')}
+})
+let lastKey='',lastTimeline='',lastEvent=null,cardRefs=[],nextUI=0
+function toast(msg,d=2.7){$('#toast').textContent=msg;$('#toast').hidden=false;notice=d}
+function drawHUD(){
+ for(let f of game.teams){
+  let h=hud[f.s],mhp=f.maxHp||MAXHP,pct=Math.ceil(f.hp/mhp*100)
+  h.pts.textContent=game.classic?'':f.points+' pt'+(f.points===1?'':'s')
+  h.el.classList.toggle('warded',f.ward>game.tt)
+  h.badge.hidden=game.state==='start';h.badge.textContent=f.s===game.player?'YOU':game.pact===f.s?'ALLY':'AI'
+  h.el.classList.toggle('dead',!!f.dead);h.hp.textContent=f.ward>game.tt?Math.ceil((f.ward-game.tt)/15)+'s':pct+'%';h.bar.style.width=pct+'%'
+  h.order.textContent=f.ward>game.tt?'Shielded after breach':f.dead?'Stronghold fallen':game.state==='start'?['Northwest','Northeast','Southwest','Southeast'][f.s]:f.action
+  let k=f.tech,prog=k<0?'':techInfo(f.s,k,f.lv[k])[0]+' · '+Math.ceil((game.durations[f.lv[k]]-f.progress[k])/game.researchSpeed(f))+' s'
+  h.research.textContent=f.dead?'Eliminated':game.state==='start'?'7 troops  ·  2 miners':prog||(f.history.length===18?'Fully upgraded':'Choose research')
+  let spec=heroSpecs[f.s]
+  if(f.dead)h.hero.textContent=''
+  else if(f.hero)h.hero.textContent='★ '+spec.name+' Lv.'+f.hero.level+' ('+Math.ceil(f.hero.hp)+'/'+f.hero.max+' HP)'
+  else h.hero.textContent='★ '+spec.name+' reviving in '+Math.ceil(f.heroRevive)+' s'
+  let sc=game.countStruct(f.s,0)+'T '+game.countStruct(f.s,1)+'H '+game.countStruct(f.s,2)+'M'
+  h.el.title=f.army.length+'/'+game.popCap(f)+' troops · '+Math.floor(f.gold)+' gold · '+sc+' · '+(f.history.join(', ')||'No upgrades')
+ }
+ $('#clock').textContent=timeStr(game.classic?game.t:Math.max(0,Math.ceil(LIMIT-game.t)))
+ $('#clock').title=game.classic?'Elapsed':'Time remaining'
+ $('#clock').classList.toggle('final',!game.classic&&game.t>=FINAL)
+ regionStatus()
+ let f=game.teams[game.player]
+ if(f){
+  let guards=0,bows=0,swords=0
+  for(let u of f.army)if(!u.hero){if(u.guard)guards++;else if(u.bow)bows++;else swords++}
+  let fu=factionUnits[f.s]
+  $('#count').textContent=Math.floor(f.gold)+'g · '+f.army.length+'/'+game.popCap(f)+' ('+swords+'⚔ '+bows+'🏹 '+guards+'🛡)'
+  $('#funds').title=swords+' '+fu.melee+' · '+bows+' '+fu.ranged+' · '+guards+' '+fu.guard
+  if(f.tech!==-1&&cardRefs[f.tech]&&!f.dead&&game.state==='play'){
+   let k=f.tech,n=f.lv[k]
+   cardRefs[k].querySelector('.progress').style.width=f.progress[k]/game.durations[n]*100+'%'
+   cardRefs[k].querySelector('small').textContent='Active · '+Math.ceil((game.durations[n]-f.progress[k])/game.researchSpeed(f))+' s'
+  }
+  updateHeroBtn(f)
+  updateBuildBar(f)
+  updateOrdersBar(f)
+ }
+ if(!$('#details').hidden)chronicle()
+}
+function updateHeroBtn(f){
+ let bar=$('#heroBar')
+ if(!f||f.dead||game.state!=='play'){bar.replaceChildren();return}
+ let btn=bar.querySelector('.heroBtn')
+ if(!btn||bar.dataset.s!==String(game.player)){
+  bar.dataset.s=String(game.player)
+  btn=document.createElement('button')
+  btn.className='heroBtn'
+  btn.append(icon('hero',game.player))
+  btn.insertAdjacentHTML('beforeend','<span class="hMeta"><b></b><small></small></span><span class="hCharge"></span>')
+  btn.onclick=()=>choose(3)
+  bar.replaceChildren(btn)
+ }
+ let spec=heroSpecs[f.s],h=f.hero
+ let titleEl=btn.querySelector('b'),subEl=btn.querySelector('small'),chargeEl=btn.querySelector('.hCharge')
+ if(!h){
+  btn.disabled=true;btn.classList.remove('ready')
+  titleEl.textContent=spec.name+' · Fallen'
+  subEl.textContent='Reviving in '+Math.ceil(f.heroRevive)+' s'
+  chargeEl.style.width='0%'
+ }else{
+  let ready=h.powerCd<=0
+  btn.disabled=!ready
+  btn.classList.toggle('ready',ready)
+  let maxCd=heroMaxCd(f.s,h.level)
+  let pct=ready?100:Math.max(0,Math.min(100,(1-h.powerCd/maxCd)*100))
+  titleEl.textContent=spec.name+' · Lv.'+h.level+' ('+h.xp+'/'+heroXpNeed(h.level)+' XP)'
+  subEl.textContent=ready?'[4] '+spec.power+' READY!':'[4] '+spec.power+' · '+Math.ceil(h.powerCd)+' s'
+  chargeEl.style.width=pct+'%'
+  btn.title=spec.name+' ('+spec.title+') — '+spec.power+': '+spec.desc
+ }
+}
+function updateBuildBar(f){
+ let bar=$('#buildBar')
+ if(!f||f.dead||game.state!=='play'){bar.replaceChildren();return}
+ if(bar.children.length!==3||bar.dataset.s!==String(game.player)){
+  bar.dataset.s=String(game.player)
+  bar.replaceChildren()
+  for(let i=0;i<3;i++){
+   let sp=structInfo(game.player,i)
+   let b=document.createElement('button')
+   b.className='bldBtn'
+   b.append(icon(sp.key,game.player))
+   b.insertAdjacentHTML('beforeend','<span class="bMeta"><b></b><small></small></span><span class="bCharge"></span>')
+   b.title=sp.name+' ('+sp.role+', '+sp.cost+'g) — '+sp.desc+' Hotkey: '+sp.keyHint
+   b.onclick=()=>choose(30+i)
+   bar.append(b)
+  }
+ }
+ for(let i=0;i<3;i++){
+  let sp=structInfo(f.s,i),b=bar.children[i],cnt=game.countStruct(f.s,i),full=cnt>=sp.max
+  let saving=f.buildGoal===i,canNow=!full&&f.gold>=sp.cost
+  b.disabled=full
+  b.classList.toggle('maxed',full)
+  b.classList.toggle('ready',canNow)
+  b.classList.toggle('saving',saving)
+  b.querySelector('b').textContent=sp.short+' '+cnt+'/'+sp.max
+  let sub=full?'Max built':saving?'Saving '+Math.floor(f.gold)+'/'+sp.cost+'g':'['+sp.keyHint+'] '+sp.cost+'g'
+  b.querySelector('small').textContent=sub
+  let pct=full?100:Math.max(0,Math.min(100,(f.gold/sp.cost)*100))
+  b.querySelector('.bCharge').style.width=(saving||canNow)?pct+'%':'0%'
+ }
+}
+function updateOrdersBar(f){
+ let bar=$('#ordersBar')
+ if(!f||f.dead||game.state!=='play'){bar.replaceChildren();return}
+ if(!bar.children.length){
+  for(let i=0;i<4;i++){
+   let b=document.createElement('button')
+   b.className='ordBtn'
+   b.textContent=stanceNames[i]
+   b.title='War Order: '+stanceNames[i]+' (Hotkey 5 to cycle, or click Shrine / enemy base on map)'
+   b.onclick=()=>choose(10+i)
+   bar.append(b)
+  }
+ }
+ for(let i=0;i<4;i++){
+  bar.children[i].setAttribute('aria-pressed',String((f.stance||0)===i))
+ }
+}
+function chronicle(){
+ let key=game.t|0
+ if(lastTimeline===key)return
+ lastTimeline=key
+ let txt=(game.classic?'':'<section><strong>Race for the crown</strong><p>+1 point every 4s of shrine control. +25 at 3:00 and 6:00 elapsed. +35 per breach. Only surviving factions can win.</p></section>')+'<section>Shrine · <strong>'+(game.owner<0?'Neutral':races[game.owner][0])+'</strong>'+(game.candidate<0?'':'<p>Capturing · '+races[game.candidate][0]+'</p>')+'</section>'
+ for(let f of game.teams){
+  let hTxt=f.hero?(heroSpecs[f.s].name+' Lv.'+f.hero.level):(heroSpecs[f.s].name+' reviving')
+  let stTxt=game.countStruct(f.s,0)+' '+structInfo(f.s,0).short+' · '+game.countStruct(f.s,1)+' '+structInfo(f.s,1).short+' · '+game.countStruct(f.s,2)+' '+structInfo(f.s,2).short
+  txt+='<section><strong style="color:'+races[f.s][2]+'">'+races[f.s][0]+(f.s===game.player?' · You':'')+'</strong> · '+(game.classic?'':f.points+' pts / '+f.breaches+' breaches / '+timeStr(f.heldTicks/15)+' shrine<p></p>')+(f.dead?'Stronghold fallen':f.action)+'<p>'+f.army.length+'/'+game.popCap(f)+' troops · '+f.kills+' kills · '+Math.floor(f.gold)+' gold · '+hTxt+'</p><p>'+stTxt+'</p>'+(f.history.join(' · ')||'No completed research')+'</section>'
+ }
+ for(let e of game.events)txt+='<p><time>'+timeStr(e.t)+'</time> <b style="color:'+(races[e.s]?.[2]||'#ffda8c')+'">'+(races[e.s]?.[0]||'')+'</b> '+e.msg+'</p>'
+ $('#facts').innerHTML=((game.quest||game.zone>=0)?'<section><strong>'+provinces[game.zone].name+'</strong><p>'+provinces[game.zone].rule+'</p></section>':'')+txt
+}
+
+function choose(k){
+ if(panel.open||!$('#lobby').hidden||game.state!=='play')return
+ let pf=game.teams[game.player],prevBuilt=pf?.builtCount||0
+ if(game.order(k)){
+  session.commands.push([game.tt,k]);cue('click');display();drawHUD()
+  if(k>=10&&k<=13){toast('War order · '+stanceNames[k-10],1.6);cue('order')}
+  else if(k>=20&&k<=23){toast('Target locked · '+races[k-20][0]+' stronghold',1.8);cue('order')}
+  else if(k>=30&&k<=32){
+   let sp=structInfo(pf.s,k-30)
+   if(pf.builtCount>prevBuilt){toast(sp.name+' constructed');cue('build')}
+   else if(pf.buildGoal===k-30)toast('Saving '+sp.cost+'g for '+sp.name+' (click again to cancel)',2.1)
+   else toast(sp.name+' order cancelled',1.5)
+  }
+ }else if(k<3&&pf?.lv[k]===5)toast('Final tier in progress')
+ else if(k>=30&&k<=32)toast('Maximum '+structInfo(pf.s,k-30).name+'s built (2/2)',1.6)
+}
+function display(){
+ let f=game.teams[game.player],state=game.state
+ let key=[state,game.player,f?.lv.join(),f?.tech,f?.queue,f?.dead,paused].join('/')
+ if(key===lastKey)return
+ lastKey=key
+ let area=$('#choices'),heading=$('#heading'),hint=$('#hint')
+ area.replaceChildren();area.className='';cardRefs=[]
+ $('#funds').replaceChildren()
+ $('#pause').disabled=state!=='play';$('#restart').disabled=state==='start'
+ $('#history').disabled=state==='start'
+ $('#pause').innerHTML='<svg viewBox="0 0 24 24">'+(paused?'<path d="M6 4v16l14-8z" fill="currentColor"/>':'<path d="M8 5v14M16 5v14" stroke-width="4"/>')+'</svg>'
+ $('#pause').title=paused?'Resume (Space)':'Pause (Space)';$('#pause').setAttribute('aria-label',$('#pause').title)
+ let count=document.createElement('span');count.id='count';$('#funds').append(icon('gold'),count)
+ updateHeroBtn(f)
+ updateBuildBar(f)
+ updateOrdersBar(f)
+ if(f.dead||state==='end'){
+  heading.textContent=state==='end'?'Battle over':'Stronghold fallen'
+  area.className='watch';hint.textContent=state==='play'?'Watch the remaining factions fight for the last stronghold.':''
+  let btn=document.createElement('button');btn.textContent='Battle Menu';btn.onclick=()=>menu("pause");area.append(btn);return
+ }
+ heading.textContent=paused?'Paused':f.tech!==-1?'Research in progress':f.history.length===18?'Fully upgraded':'Choose research'
+ for(let i=0;i<3;i++){
+  let n=f.lv[i],active=f.tech===i,q=f.queue===i,done=n>=6,tier=Math.min(n,5),[title,desc,id]=techInfo(game.player,i,tier)
+  let isCap=tier===5&&!done
+  let c=document.createElement('button');c.disabled=done
+  c.className='card'+(done?' done':'')+(active?' live':'')+(q?' queued':'')+(isCap?' capstone':'')
+  let branchLabel=isCap?(races[game.player][0]+' Capstone'):names[i]
+  let tag=done?'Complete (6/6)':q?'Queued':branchLabel+' · '+(n+1)+'/6 · '+Math.ceil((game.durations[n]-f.progress[i])/game.researchSpeed(f))+' s'
+  c.append(icon(id,game.player))
+  c.insertAdjacentHTML('beforeend','<span class="info"><small>'+tag+'</small><b>'+title+'</b><span>'+desc+'</span></span><kbd>'+(i+1)+'</kbd><span class="progress"></span>')
+  c.onclick=()=>choose(i);area.append(c);cardRefs.push(c)
+ }
+ hint.innerHTML=f.history.length===18?'All 18 research upgrades complete. Use War Orders (5) or click the Shrine / enemy castles on the map.':f.tech<0?'<strong>Research starts automatically after 8s.</strong> Research (1–3) · Hero Power (4) · Build Watchtower/Hall/Mill (Q/W/E) · War Orders (5 or click map).':f.queue<0?'Choose another card to queue it, or select the same branch again for its next tier.':'Queued · <strong>'+techInfo(game.player,f.queue,f.lv[f.queue]+(f.tech===f.queue?1:0))[0]+'</strong>. '+(f.queue===f.tech?'Select the same card to cancel.':'Select the queued card to switch now, or the active card to clear the queue.')
+}
+function pause(){
+ if(game.state!=='play'||panel.open)return
+ paused=!paused;display();drawHUD()
+ if(paused)toast('Battle paused',Infinity);else notice=0
+}
+function modal(title,body,ok,action,cancel=false){
+ panel.innerHTML='<h2 id="modalTitle">'+title+'</h2>'+body+(cancel?'<button id="cancel">Cancel</button>':'')+'<button id="ok">'+ok+'</button>'
+ if(cancel)$('#cancel').onclick=()=>panel.close()
+ $('#ok').onclick=()=>{panel.close();if(action)action()}
+ panel.showModal()
+}
+
+function finish(){
+ ending=true;display();drawHUD()
+ let campaign=game.quest,zone=game.zone,f=game.teams[game.player],won=game.winner===game.player,earn=reward()
+ cue(won?'win':'loss')
+ let title=won?'Victory':game.winner<0?'Draw':'Defeat'
+ let text=game.onPoints?'<strong>'+races[game.winner][0]+'</strong> won on points.':game.winner<0?'All four strongholds fell.':'Last standing · <strong>'+races[game.winner][0]+'</strong>'
+ if(campaign){
+  let r=profile.realm
+  title=won?(r.held.length===6?'The Crown Restored':provinces[zone].name+' captured'):'Defeat in '+provinces[zone].name
+  text+='<br>'+r.held.length+' / 6 islands · '+(won?provinces[zone].prize:'Retry with +'+10*Math.min(3,r.losses[zone])+' starting gold')
+ }
+ let heroLv=f.hero?f.hero.level:(f._lastHeroLv||1)
+ modal(title,'<p>'+text+'<br>Battle time · '+timeStr(game.t)+'</p><p><strong>'+races[f.s][0]+'</strong> · '+heroSpecs[f.s].name+' Lv.'+heroLv+' · '+f.kills+' kills · '+Math.floor(f.total)+' gold.</p><div id="summary">'+[game.winner,...game.rank.slice().reverse()].filter(i=>i>=0).map((s,i)=>'<div style="color:'+races[s][2]+'">'+(i+1)+'. '+races[s][0]+' · '+game.teams[s].history.length+'/18 upgrades</div>').join('')+'</div><p>'+(earn?'<strong>+'+earn+' crown'+(earn===1?'':'s')+'</strong> for your next battle.':'Rewards already claimed for this battle.')+'</p>',campaign?'Campaign Map':'Main Menu',()=>{home();if(campaign)openWorld()})
+}
+panel.oncancel=e=>{if(ending)e.preventDefault()}
+$('#pause').onclick=pause
+$('#speed').onclick=()=>{rate=rate===1?2:rate===2?4:1;$('#speed').textContent=rate+'×'}
+$('#sound').onclick=mute
+$('#restart').onclick=()=>menu('pause')
+$('#history').onclick=()=>{$('#details').hidden=!$('#details').hidden;lastTimeline='';chronicle()}
+$('#close').onclick=()=>{$('#details').hidden=true}
+$('#help').onclick=guide
+function toggleFullscreen(){
+ try{
+  if(!document.fullscreenElement)document.documentElement?.requestFullscreen?.().catch?.(()=>{})
+  else document.exitFullscreen?.().catch?.(()=>{})
+ }catch{}
+}
+function toggleCompactHud(){
+ let m=$('main')
+ let compact=m.classList.toggle('compact')
+ $('#toggleHud').textContent=compact?'▴':'▾'
+ syncFieldSize()
+}
+$('#fullscr').onclick=toggleFullscreen
+$('#toggleHud').onclick=toggleCompactHud
+document.addEventListener('fullscreenchange',()=>syncFieldSize())
+
+$('#field').addEventListener('click',e=>{
+ if(panel.open||!$('#lobby').hidden||game.state!=='play')return
+ let rect=field.getBoundingClientRect()
+ let cx=(e.clientX-rect.left)*(field.width/(rect.width||1))
+ let cy=(e.clientY-rect.top)*(field.height/(rect.height||1))
+ let mx=(cx-viewOx)/(viewScale||1),my=(cy-viewOy)/(viewScale||1)
+ if(mx<0||mx>MAP_W||my<0||my>MAP_H)return
+ let pt={x:mx,y:my}
+ if(sq(pt,C)<95**2){choose(12);return}
+ for(let f of game.teams)if(!f.dead&&sq(pt,f)<85**2){
+  if(f.s===game.player)choose(11)
+  else choose(20+f.s)
+  return
+ }
+})
+window.addEventListener('keydown',e=>{
+ if(panel.open||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='INPUT')return
+ if(!$('#lobby').hidden){
+  if(e.code==='Escape')backMenu()
+  if((page==='setup'||page==='found')&&['1','2','3','4'].includes(e.key))selectTeam(+e.key-1)
+  return
+ }
+ if(['1','2','3'].includes(e.key))choose(Number(e.key)-1)
+ if(e.key==='4'||e.key==='h'||e.key==='H')choose(3)
+ if(e.key==='q'||e.key==='Q'||e.key==='6')choose(30)
+ if(e.key==='w'||e.key==='W'||e.key==='7')choose(31)
+ if(e.key==='e'||e.key==='E'||e.key==='8')choose(32)
+ if(e.key==='5'||e.key==='f'||e.key==='F'){
+  let cur=game.teams[game.player]?.stance||0
+  choose(10+(cur+1)%4)
+ }
+ if(e.key==='l'||e.key==='L'){$('#details').hidden=!$('#details').hidden;lastTimeline='';chronicle()}
+ if(e.code==='Tab'){e.preventDefault();toggleCompactHud()}
+ if(e.key==='v'||e.key==='V')toggleFullscreen()
+ if(e.code==='Space'&&(!e.target.closest('button')||e.target.id==='pause')){e.preventDefault();pause()}
+ if(e.code==='Escape'){
+  if(!$('#details').hidden)$('#details').hidden=true
+  else menu('pause')
+ }
+})
+window.addEventListener('pagehide',()=>takeSave())
+document.addEventListener('visibilitychange',()=>{
+ levels()
+ if(document.hidden&&game.state==='play'){
+  takeSave()
+  if($('#lobby').hidden&&!paused&&!panel.open)pause()
+ }
+ last=performance.now()
+})
+let dusk=0
+function frame(now){
+ let dt=Math.min(.14,Math.max(0,(now-last)/1000));last=now
+ score()
+ if(!$('#lobby').hidden){
+  dusk+=dt;landscape(dusk);requestAnimationFrame(frame);return
+ }
+ if(!panel.open&&!paused&&game.state==='play'){
+  time+=dt*rate
+  notice-=dt;if(notice<=0)$('#toast').hidden=true
+  buf+=dt*rate
+  while(buf>=fixedStep&&game.state==='play'){
+   game.step(fixedStep);buf-=fixedStep;sfxForFrame()
+   if(game.state==='end'){finish();buf=0;break}
+   if(game.tt-autoTick>=150)takeSave()
+   if(game.events.length&&game.events[0]!==lastEvent){
+    let e=game.events[0];lastEvent=e
+    let own=game.events.find(x=>x.t===e.t&&x.s===game.player)
+    if(own){toast(own.msg);cue(own.msg.startsWith('Research')?'research':own.msg.includes('reached Lv.')?'levelup':own.msg.includes('constructed')?'build':own.msg.includes('fallen')||own.msg.includes('destroyed')?'loss':'shrine')}
+    else if(!e.msg.startsWith('Research')&&!e.msg.includes('reached Lv.')&&!e.msg.includes('constructed')){toast((races[e.s]?.[0]||'')+' · '+e.msg);cue('shrine',1)}
+   }
+  }
+  if(now>=nextUI){display();drawHUD();nextUI=now+120}
+ }
+ draw(game,time);requestAnimationFrame(frame)
+}
+function boot(){scene();makeLand();home();soundIcon();window.addEventListener('resize',()=>{scene();syncFieldSize()});requestAnimationFrame(frame)}
+
+let destination=0,partner=-1
+function openWorld(){
+ let r=profile.realm
+ if(!r)return menu('found')
+ destination=r.active?.quest.zone??firstOpen(r.held)
+ if(destination<0)destination=5
+ partner=r.active?.quest.ally??-1
+ menu('world')
+}
+function createRun(){
+ profile.realm=newRealm(chosen);profile.team=chosen;storeGame();openWorld()
+}
+function journeyGuide(){
+ let r=profile.realm
+ let rivals=r.growth.map(([a,d,e],i)=>i===r.team?'':'<p><strong style="color:'+races[i][2]+'">'+races[i][0]+'</strong> · +'+(a*4)+'% damage · +'+(d*4)+'% health · +'+(e*5)+' gold</p>').join('')
+ modal('Campaign ledger','<p>Capture all six islands with one faction. Each victory grants a lasting bonus for this campaign. Defeats leave your islands intact and add 10 gold to the next attempt here, up to 30.</p><p><strong>Your territory bonuses</strong><br>'+(r.held.map(i=>provinces[i].prize).join(' · ')||'None yet')+'</p><p>Each victory also strengthens your rivals. Their first research in that battle determines whether they gain damage, health or gold.</p>'+rivals+'<p>Before a battle you can agree to one truce. Neither army can attack the other for 60 seconds. If the two allies are the last remaining factions, the truce ends immediately.</p>','Close')
+}
+function world(){
+ let r=profile.realm
+ if(!r)return menu('home')
+ let i=destination,p=provinces[i],held=r.held.includes(i),open=routeOpen(i,r.held),complete=r.held.length===6
+ let pending=r.active,continuing=pending?.quest.zone===i,aid=Math.min(3,r.losses[i])
+ let title=complete?'The Crown Restored':'The Shattered Crown'
+ let pins=provinces.map((m,j)=>{
+  let state=r.held.includes(j)?'taken':routeOpen(j,r.held)?'ready':'locked'
+  let type={taken:'Captured',ready:'Available',locked:'Locked'}[state]
+  return btn('zone'+j,'<span>'+(state==='taken'?'✓ ':'')+m.name+'</span>','pin '+state,'style="left:'+m.x+'%;top:'+m.y+'%" aria-label="'+m.name+', '+type+'" aria-pressed="'+(j===i)+'"')
+ }).join('')
+ let allies=races.map(([name,trait,color],k)=>k===r.team?'':btn('pact'+k,name,'ally','aria-pressed="'+(partner===k)+'" style="--ink2:'+color+'"')).join('')
+ let desc='<div class="eyebrow">'+(complete?'Campaign complete':held?'Captured':open?'Available':'Locked')+'</div><h3 style="color:'+p.hue+'">'+p.name+'</h3>'
+ if(complete){
+  desc+='<p>You united all six islands under the banner of the '+races[r.team][0]+'.</p><p>'+r.losses.reduce((a,b)=>a+b,6)+' battles fought · 6 victories</p>'+btn('renew','New Campaign','gold')
+ }else{
+  desc+='<p>'+p.rule+'</p><div class="bonus">'+(held?'Claimed':'Reward')+' · '+p.prize+'</div>'
+  if(held)desc+='<p>This island supports your next battle.</p>'+btn('nextzone','Find next island','gold')
+  else if(!open)desc+='<p>Capture '+p.need.filter(n=>!r.held.includes(n)).map(n=>provinces[n].name).join(' and ')+' to unlock.</p>'+btn('nextzone','Find next island','gold')
+  else if(continuing){
+   desc+='<p>Battle in progress · '+timeStr(pending.ticks/15)+'</p>'+btn('voyage','Continue Battle','gold')+btn('abandon','Abandon Battle','textbtn')
+  }else{
+   desc+='<h4>Opening truce · 60 s</h4><div class="pacts">'+btn('pact4','None','ally','aria-pressed="'+(partner<0)+'"')+allies+'</div>'
+   desc+='<p class="tiny">'+(partner<0?'All factions start as rivals.':'Neither side attacks the other until the truce ends or only you two remain.')+'</p>'
+   if(aid)desc+='<p class="grant">Reinforcements · +'+aid*10+' starting gold</p>'
+   desc+=btn('march','Start Battle','gold')
+  }
+ }
+ if(pending&&!continuing)desc+=btn('voyage','Resume '+provinces[pending.quest.zone].name,'textbtn')
+ let front=$('#front')
+ front.innerHTML='<div class="window atlas"><div class="maphead"><div><h2>'+title+'</h2><p style="color:'+races[r.team][2]+'">'+races[r.team][0]+' · '+r.held.length+' / 6 islands</p></div>'+btn('ledger','Campaign Ledger')+'</div><div class="splitmap"><div class="ocean"><canvas id="islands" aria-label="Map of six islands"></canvas>'+pins+'</div><section class="brief">'+desc+'</section></div><div class="mapfoot">'+btn('back','Main Menu','ghost')+btn('upgrades','Upgrades · '+crowns()+' '+crown)+(complete?'':btn('renew','Restart Campaign','ghost'))+'</div>'+(!persistent?'<p class="warning">Storage unavailable. Export a backup before leaving.</p>':'')+'</div>'
+ drawRegionMap($('#islands'),r)
+}
+function handleWorld(act,i){
+ let r=profile.realm
+ if(act==='campaign')return openWorld()
+ if(act==='founding')return createRun()
+ if(!r)return
+ if(act==='ledger')return journeyGuide()
+ if(act==='renew')return modal('Start a new campaign?','<p>This replaces your island map and campaign autosave after you choose a new faction. You keep your crowns, upgrades and skirmish saves.</p>','Choose Faction',()=>menu('found'),true)
+ if(act==='nextzone'||act.startsWith('zone')){
+  destination=act==='nextzone'?firstOpen(r.held):i
+  partner=-1;world();return
+ }
+ if(act.startsWith('pact')){partner=i===4?-1:i;world();return}
+ if(act==='voyage')return loadSlot(4)
+ if(act==='abandon')return modal('Abandon battle?','<p>Clear this campaign autosave and return to the map. You keep every captured island.</p>','Abandon',()=>{r.active=null;storeGame();openWorld()},true)
+ if(act==='march'){
+  let run=()=>{
+   let quest={...realmCore(r),zone:destination,ally:partner,aid:Math.min(3,r.losses[destination])}
+   enter(startSession(r.team,quest))
+  }
+  if(r.active)modal('Switch islands?','<p>Starting a battle here replaces your campaign autosave on '+provinces[r.active.quest.zone].name+'. Your skirmish stays saved separately.</p>','Start Battle',run,true)
+  else run()
+ }
+}
+function regionStatus(){
+ let el=$('#region');el.hidden=game.state!=='play'
+ if(game.state!=='play')return
+ let words=[]
+ if(game.quest){
+  let n=game.zone,ally=game.pact,owner=game.owner
+  words.push(provinces[n].name)
+  if(ally>=0)words.push('Truce · '+races[ally][0]+' '+Math.ceil((900-game.tt)/15)+'s')
+  else words.push('Shrine · '+(owner===-1?'Neutral':races[owner][0]))
+  if(n===2)words.push('Eruption '+Math.ceil((300-game.tt%300)/15)+'s')
+  words.push(game.t<game.storm?'Storm '+timeStr(game.storm-game.t):'Storm active')
+ }else{
+  if(game.zone>=0)words.push(provinces[game.zone].name)
+  words.push('Shrine · '+(game.owner===-1?'Neutral':races[game.owner][0]))
+  words.push(game.t<game.storm?'Storm '+timeStr(game.storm-game.t):'Storm active')
+ }
+ if(!game.classic){
+  const next=game.t<180?180:game.t<360?360:FINAL
+  words.pop()
+  words.push(next<FINAL?'Tribute +25 in '+timeStr(Math.ceil(next-game.t)):game.t<FINAL?'Final siege in '+timeStr(Math.ceil(FINAL-game.t)):'Final siege')
+  if(game.zone===5&&game.t>=510&&game.t<540)words.push('Storm active')
+ }
+ el.textContent=words.join('  /  ');el.title=game.zone>=0?provinces[game.zone].rule:'Hold the central shrine for extra gold and storm strikes.'
+}
+
+let page='home',chosen=profile.team,returnTo='home',savedNote=''
+const crown='<svg class="crown" viewBox="0 0 32 22" aria-hidden="true"><path fill="#98531c" d="M1 4h5v3h4v3h2V5h2V1h4v4h2v5h2V7h4V4h5v6h-2v5h-2v7H5v-7H3v-5H1z"/><path fill="#ffb82c" d="M1 3h4v3h3v2h3v2h2V5h2V1h2v4h2v5h2V8h3V6h3V3h4v5h-2v5h-2v4H5v-4H3V8H1zM5 18h22v2H5z"/><path fill="#fff5a2" d="M1 3h4v3H1zM14 0h4v4h-4zM27 3h4v3h-4zM5 15h22v2H5z"/><path fill="#ca3b37" d="M15 9h2v1h1v2h-1v1h-2v-1h-1v-2h1z"/></svg>'
+const perkNames=['War Chest','Royal Guard','Academy']
+const perkDetail=['Start with 10 extra gold per rank.','Gain 5% troop health per rank.','Research 8% faster per rank.']
+const biomeNames=['Verdant Valley','Greenhaven','Frostpass','Emberfall','Sunreach','Moonfen','Crownspire']
+const diffNames=['Standard','Veteran','Brutal']
+const btn=(a,t,c='',extra='')=>'<button data-act="'+a+'" class="'+c+'" '+extra+'>'+t+'</button>'
+const dateLabel=s=>new Date(s.date).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
+const slotLabel=s=>(s.quest?provinces[s.quest.zone].name+' · ':'')+races[s.team][0]+' · '+timeStr(s.ticks/15)
+function guide(){
+ modal('How to Play','<p><strong>Ten minutes to win the crown.</strong> Hold the shrine for 1 point every 4 seconds. At 7:00 and 4:00 remaining, its owner gets 25 bonus points. Breach a stronghold for 35 points. It rebuilds with 40 gold and up to 25 seconds of protection.</p><p><strong>Final minute.</strong> Strongholds fall permanently and the shrine strikes rival bases. The last standing wins. At 0:00 the highest scoring survivor wins, with ties broken by health percentage, kills and shrine time. Research starts automatically after 8 idle seconds.</p><p> Armies start at <strong>35 max troops</strong> (expandable up to <strong>65</strong> with War Halls), moving, fighting, mining gold, and recruiting automatically on an expanded 2× battlefield.</p><p><strong>Faction Structures (You & AI):</strong> Every faction builds its own unique structures — Defense <strong>[Q]</strong> (35g, firing tower/spire/obelisk), Population <strong>[W]</strong> (30g, +15 max troops &amp; +10% recruit speed), and Resources <strong>[E]</strong> (40g, +10g every 4.5 s). Click a structure when short on gold to queue it automatically!</p><p><strong>Heroes & Powers:</strong> Each faction commands a Hero who levels up in combat (up to Lv. 10) and wields a unique Hero Power. Click your Hero button or press <strong>4 / H</strong> when charged.</p><p><strong>War Orders:</strong> Use the order buttons (<strong>Auto / Defend / Shrine / Raid</strong>), press <strong>5 / F</strong>, or click directly on the Shrine or an enemy stronghold on the map to command your army!</p><p><strong>1–3</strong> research · <strong>4</strong> hero power · <strong>Q/W/E</strong> build · <strong>5</strong> war order · <strong>Tab</strong> collapse HUD · <strong>L</strong> log · <strong>Space</strong> pause.</p>','Got it')
+}
+function home(){
+ if(game.state==='play')takeSave()
+ session=null;game=new War(-2);ending=false;paused=false;lastKey='';lastTimeline='';lastEvent=null;chosen=profile.team
+ menu('home')
+}
+function backMenu(){
+ if(page==='home')return
+ if(page==='pause'){resume();return}
+ if(page==='upgrades'){menu(returnTo);return}
+ menu(game.state==='play'?'pause':'home')
+}
+function selectTeam(i){chosen=i;menu(page==='found'?'found':'setup')}
+function resume(){
+ $('#lobby').hidden=true;$('main').hidden=false
+ paused=false;notice=0;$('#toast').hidden=true;last=performance.now();lastKey='';display();drawHUD();soundIcon()
+}
+function enter(g){
+ game=g;makeLand(g.zone);time=g.t;rate=1;$('#speed').textContent='1×';buf=0;nextUI=0;lastEvent=g.events[0]||null;lastTimeline='';ending=false
+ $('#details').hidden=true;takeSave();syncFieldSize();resume();cue('start')
+ toast(g.tt?'Battle resumed':g.zone>=0?provinces[g.zone].rule:'Research (1–3) · Hero Power (4) · Build (Q/W/E) · War Orders (5 or click map)',g.zone>=0?4:2.8)
+}
+function loadSlot(index){
+ let s=index===4?profile.realm?.active:profile.slots[index]
+ if(!s)return
+ if(s.quest&&!activeQuest(s.quest,profile.realm)){
+  modal('Past campaign','<p>This battle belongs to an earlier chapter. Open Campaign to continue from your current map.</p>','Close')
+  return
+ }
+ function go(){
+  try{
+   let g=replay(s)
+   session={rules:s.rules,quest:s.quest??null,skirmish:s.skirmish??null,seed:s.seed,team:s.team,levels:s.levels.slice(),commands:s.commands.slice()}
+   enter(g)
+  }catch{modal('Cannot load battle','<p>This save does not match the game version.</p>','Close')}
+ }
+ let current=s.quest?profile.realm.active:profile.slots[0]
+ if(index!==4&&index&&current&&current!==s)modal('Load battle?','<p>Loading this slot replaces your autosave. Your manual saves will stay intact.</p>','Load',go,true)
+ else go()
+}
+function writeSlot(i){
+ function save(){
+  savedNote=takeSave(i)?'Battle saved in slot '+i+'.':'Saved in memory only. Export a backup before leaving.'
+  cue('save');menu('saves')
+ }
+ if(profile.slots[i])modal('Replace slot '+i+'?','<p>This replaces the saved battle in this slot.</p>','Replace',save,true)
+ else save()
+}
+function previewRace(i){
+ let cv=document.createElement('canvas'),prior=ctx
+ cv.width=128;cv.height=106;ctx=cv.getContext('2d')
+ castle({s:i,x:64,y:76,hp:MAXHP,maxHp:MAXHP,flash:0},true)
+ soldier({s:i,x:24,y:101,id:0,dir:1,guard:false,bow:false,hp:10,max:10})
+ soldier({s:i,x:44,y:102,id:1,dir:1,guard:false,bow:true,hp:10,max:10})
+ soldier({s:i,x:65,y:102,id:2,dir:1,guard:true,bow:false,hp:10,max:10})
+ heroSprite({s:i,x:96,y:101,id:9,dir:-1,hero:true,level:1,hp:100,max:100,walk:false,swing:0,hit:0})
+ ctx=prior;stone=0;return cv
+}
+function menu(next){
+ if(next==='pause'&&game.state!=='play')return
+ if(next==='pause'||next==='saves'&&game.state==='play')takeSave()
+ page=next
+ let lobby=$('#lobby'),front=$('#front'),inGame=game.state==='play'
+ $('main').hidden=true;lobby.hidden=false;lobby.dataset.page=next
+ if(next==='world')return world()
+ let slot=inGame&&game.quest?profile.realm.active:profile.slots[0],content='',title='',buttons='',status='',wide=false
+ if(next==='home'){
+  let banner='<div class="topline"><span>'+crown+' '+crowns()+(crowns()===1?' crown':' crowns')+'</span>'+btn('mute',profile.muted?'Sound off':'Sound on','ghost')+'</div>'
+  let logo='<div class="wordmark"><div class="insignia">'+crown+'</div><h1>Rival Realms</h1><div class="subtitle">The Shattered Crown</div></div>'
+  content='<div class="stack">'+btn('campaign','Campaign'+(profile.realm?'<small>'+races[profile.realm.team][0]+' · '+profile.realm.held.length+'/6 islands</small>':''),'gold')+(slot?btn('continue','Resume Skirmish <small>'+slotLabel(slot)+'</small>'):'')+btn('setup','New Skirmish<small>10 min &nbsp;&middot;&nbsp; single battle</small>')+btn('upgrades','Upgrades')+btn('saves','Saved Games')+btn('settings','Settings')+'</div>'
+  front.innerHTML=banner+'<div class="landing">'+logo+content+btn('guide','How to Play','textbtn')+'</div><div class="record">'+profile.wins+' wins &nbsp; · &nbsp; '+profile.played+' battles</div>'
+  return
+ }
+ if(next==='pause'){
+  title='Battle Menu'
+  status=slot?slotLabel(slot)+' · '+(persistent?'Autosaved':'Session only'):'Battle paused'
+  content='<div class="stack">'+btn('resume','Resume','gold')+btn('saves','Save & Load')+btn('settings','Settings')+btn('guide','How to Play')+btn('leave',persistent?'Save & Main Menu':'Main Menu')+'</div>'
+ }else if(next==='setup'||next==='found'){
+  title=next==='found'?'The Shattered Crown':'Choose Your Faction';wide=true
+  status=next==='found'?'Six islands. Ten minutes per battle. Victory grants a lasting bonus.':'10 minutes to win. Score by holding the shrine and breaching enemy castles. Survive the final siege.'
+  content='<div class="factions">'+races.map(([name,trait,color],i)=>{
+   let caps=raceCapstones[i].map(c=>c[0]).join(' · ')
+   let fu=factionUnits[i],fs=factionStructures[i]
+   let roster=fu.melee+' · '+fu.ranged+' · '+fu.guard
+   let blds=fs.map(x=>x.name).join(' · ')
+   return btn('pick'+i,'<b>'+name+'</b><span>'+trait+'</span><em>Units: '+roster+'</em><em>Buildings: '+blds+'</em>','race','aria-pressed="'+(i===chosen)+'" style="--hue:'+color+'"')
+  }).join('')+'</div>'
+  if(next==='setup'){
+   let bPills=biomeNames.map((bName,idx)=>btn('biome'+(idx-1),bName,'','aria-pressed="'+(profile.skirmishBiome===idx-1)+'"')).join('')
+   let dPills=diffNames.map((dName,idx)=>btn('diff'+idx,dName,'','aria-pressed="'+(profile.skirmishDiff===idx)+'"')).join('')
+   content+='<div class="skirmishOpts"><div><label>Battlefield Biome</label><div class="pillRow">'+bPills+'</div></div><div><label>AI Difficulty</label><div class="pillRow">'+dPills+'</div></div></div>'
+  }
+  content+='<div class="loadout">'+profile.levels.map((n,i)=>perkNames[i]+' '+n+'/3').join(' &nbsp; · &nbsp; ')+ '</div>'
+  buttons=btn('upgrades','Upgrades')+(next==='found'?btn('founding','Open Map','gold'):btn('begin','Start Battle','gold'))
+ }else if(next==='upgrades'){
+  title='Upgrades';status=crown+' '+crowns()+(crowns()===1?' crown available':' crowns available')
+  content='<div class="perks">'+perkNames.map((name,i)=>{
+   let n=profile.levels[i]
+   return '<div class="perk" id="perk'+i+'"><div><b>'+name+' · '+n+'/3</b><span>'+perkDetail[i]+'</span></div><div class="buy">'+btn('minus'+i,'−','',(!n?'disabled ':'')+'aria-label="Refund '+name+'"')+btn('plus'+i,n===3?'Max':'+ '+(n+1)+' '+crown,'',((n===3||crowns()<n+1)?'disabled ':'')+'aria-label="Upgrade '+name+'"')+'</div></div>'
+  }).join('')+'</div><p class="note">Ranks apply to new battles. Refund a rank for its full cost. Earn one crown per completed battle and one more for a win.</p>'
+  buttons=btn(returnTo!=='home'?'back':'setup',returnTo!=='home'?'Done':'New Battle','gold')
+ }else if(next==='saves'){
+  title='Saved Games';status=savedNote||'Autosaves every 10 seconds of battle time.'
+  savedNote=''
+  content='<div class="slots">'+profile.slots.map((s,i)=>'<div class="slot"><div><b>'+(i?'Slot '+i:'Skirmish autosave')+'</b><span>'+(s?slotLabel(s)+' · '+dateLabel(s):'Empty')+'</span></div><div class="buy">'+(i&&inGame?btn('save'+i,'Save'):'')+(s?btn('load'+i,'Load'):'')+'</div></div>').join('')+'</div>'
+  if(profile.realm?.active)content+='<div class="slot"><div><b>Campaign autosave</b><span>'+slotLabel(profile.realm.active)+'</span></div>'+btn('voyage','Load')+'</div>'
+  content+='<p class="note">Saves stay in this browser. Export a backup to move your battles and upgrades to another device.</p>'
+  if(!inGame)content+='<p class="note">Open the menu during battle to save to a slot.</p>'
+  buttons=btn('export','Export Backup')+(!inGame?btn('import','Import Backup'):'')
+ }else if(next==='settings'){
+  title='Settings';status='Music and sound effects'
+  content='<div class="sliders">'+[['music','Music'],['sfx','Effects']].map(([key,text])=>'<label>'+text+' <output id="'+key+'Num">'+profile[key]+'%</output><input type="range" min="0" max="100" step="1" value="'+profile[key]+'" data-volume="'+key+'"></label>').join('')+'</div>'
+  content+=btn('mute',profile.muted?'Unmute All':'Mute All')+' '+btn('test','Test Sound')
+  if(unavailable)content+='<p>Audio is unavailable in this browser.</p>'
+  buttons=btn('back','Done','gold')
+ }
+ front.innerHTML='<div class="window'+(wide?' wide':'')+'"><h2>'+title+'</h2><p class="note">'+status+'</p>'+content+(!persistent?'<p class="warning">Browser storage unavailable. Export your progress before closing.</p>':'')+(next==='pause'?'':'<div class="actions">'+btn('back','Back','ghost')+buttons+'</div>')+'</div>'
+ if(page==='setup'||page==='found')for(let i=0;i<4;i++)front.querySelector('[data-act="pick'+i+'"]').prepend(previewRace(i))
+ if(page==='upgrades')for(let i=0;i<3;i++)$('#perk'+i).prepend(icon(['gold','shield','flag'][i],chosen))
+ front.scrollTop=0
+}
+$('#front').addEventListener('click',e=>{
+ let button=e.target.closest('button[data-act]')
+ if(!button||button.disabled||panel.open)return
+ let act=button.dataset.act,i=Number(act.at(-1))
+ if(['campaign','founding','renew','ledger','nextzone','march','voyage','abandon'].includes(act)||act.startsWith('zone')||act.startsWith('pact'))return handleWorld(act,i)
+ if(act==='guide')return guide()
+ if(act==='back')return backMenu()
+ if(act==='resume')return resume()
+ if(act==='leave')return home()
+ if(act==='continue')return loadSlot(0)
+ if(act==='mute'){mute();return menu(page)}
+ if(act==='test'){profile.muted=false;unlock();levels();storeGame();cue('research');return menu(page)}
+ if(act==='export')return downloadProfile()
+ if(act==='import')return $('#importSave').click()
+ if(act.startsWith('biome')){profile.skirmishBiome=Number(act.slice(5));storeGame();return menu('setup')}
+ if(act.startsWith('diff')){profile.skirmishDiff=i;storeGame();return menu('setup')}
+ if(act==='begin'){
+  const go=()=>enter(startSession(chosen,null,{zone:profile.skirmishBiome,diff:profile.skirmishDiff}))
+  if(profile.slots[0])modal('Start a new battle?','<p>Your skirmish autosave will be replaced. Manual slots and upgrades will stay intact.</p>','Start',go,true)
+  else go()
+  return
+ }
+ if(act.startsWith('pick'))return selectTeam(i)
+ if(/^save[1-3]$/.test(act))return writeSlot(i)
+ if(/^load[0-3]$/.test(act))return loadSlot(i)
+ if(act.startsWith('minus')||act.startsWith('plus')){
+  let n=profile.levels[i]
+  if(act.startsWith('minus')&&n>0)profile.levels[i]--
+  if(act.startsWith('plus')&&n<3&&crowns()>=n+1){profile.levels[i]++;cue('save')}
+  storeGame();return menu('upgrades')
+ }
+ if(act==='upgrades')returnTo=page
+ menu(act)
+})
+$('#front').addEventListener('input',e=>{
+ let key=e.target.dataset.volume
+ if(key!=='music'&&key!=='sfx')return
+ profile[key]=Number(e.target.value);$('#'+key+'Num').textContent=profile[key]+'%';levels();storeGame()
+})
+$('#front').addEventListener('change',e=>{if(e.target.dataset.volume==='sfx')cue('save')})
+$('#importSave').onchange=async e=>{
+ let file=e.target.files[0];e.target.value=''
+ if(!file)return
+ try{
+  if(file.size>3000000)throw Error()
+  let p=cleanProfile(JSON.parse(await file.text()))
+  if(game.state==='play'||panel.open)return
+  modal('Restore backup?','<p>Importing will replace your local saves, upgrades and settings with this backup.</p>','Restore',()=>{
+   profile=p;chosen=p.team;storeGame();levels();soundIcon();savedNote='Backup restored.';menu('saves')
+  },true)
+ }catch{modal('Invalid backup','<p>Choose a valid Rival Realms backup file.</p>','Close')}
+}
+boot()
+</script></body></html>
