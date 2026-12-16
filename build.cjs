@@ -1,5 +1,0 @@
-const fs=require('fs'),read=x=>fs.readFileSync(x,'utf8')
-let source=read('shell.html').replace('/*skin*/',()=>read('skin.css')+'\n'+read('menu.css')+'\n'+read('world.css')).replace('/*game*/',()=>['battle.js','realms.js','atlas.js','islands.js','vista.js','campaign.js','sound.js','desk.js','journey.js','menu.js'].map(read).join('\n'))
-if(/<[^<>]+\s(?:src|href)\s*=/i.test(source)||/https?:\/\//i.test(source)||source.includes('\ufffd'))throw Error('static validation')
-new Function(source.split('<script>')[1].split('</script>')[0])
-fs.mkdirSync('dist',{recursive:true});fs.writeFileSync('dist/index.html',source)
